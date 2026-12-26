@@ -1,0 +1,4 @@
+{
+  "name": "Tokens UI tests",
+  "entry": "tests/web.ts"
+}
