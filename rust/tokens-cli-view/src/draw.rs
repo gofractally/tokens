@@ -1,12 +1,12 @@
 //! Drawing: the wallet's state as a frame. Nothing here changes anything.
 
 use crate::{Mode, Tab, Wallet, TABS};
+use local_tokens_client_api as api;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Cell, Clear, Paragraph, Row, Table, TableState, Wrap};
 use ratatui::Frame;
-use local_tokens_client_api as api;
 
 const DIM: Style = Style::new().fg(Color::DarkGray);
 const HEAD: Style = Style::new().fg(Color::Cyan).add_modifier(Modifier::BOLD);

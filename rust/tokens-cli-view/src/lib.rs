@@ -22,12 +22,12 @@
 mod draw;
 pub use draw::icon_text;
 
+use local_tokens_client_api::{self as api, events::ApiHandler as EventsHandler};
 use psibase_client_plugin::term::{self, view::ApiHandler as ViewHandler, Key, Mouse, Screen};
 use psibase_client_plugin::{
     self as pcp, host, Connection, Page, PageInfo, Remote, Result, Watcher,
 };
 use std::cell::RefCell;
-use local_tokens_client_api::{self as api, events::ApiHandler as EventsHandler};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
