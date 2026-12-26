@@ -2847,7 +2847,7 @@ fn two_transfers_alike_in_everything_wait_as_two_rows() {
 #[test]
 fn the_totals_add_up_over_every_way_funds_move() {
     for seed in 1..=60u64 {
-        let mut r = Rng(seed * 0x9E37_79B9_7F4A_7C15);
+        let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
         let (mut l, t) = world();
         l.push(
             EXCHANGE,
@@ -4279,7 +4279,7 @@ fn only_its_own_actions_and_the_sweep_of_a_record_touch_the_display_data() {
     };
     let (mut others, mut transfers, mut own, mut sweeps) = (0, 0, 0, 0);
     for seed in 1..=60u64 {
-        let mut r = Rng(seed * 0x9E37_79B9_7F4A_7C15);
+        let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
         let (mut l, t) = world();
         let second = l
             .push(
@@ -4414,7 +4414,7 @@ fn no_key_is_read_twice_and_no_row_written_twice_in_any_action() {
     let mut foretold_count = [0usize; 3];
     let mut transfers_reading_the_token = 0;
     for seed in 1..=120u64 {
-        let mut r = Rng(seed * 0x9E37_79B9_7F4A_7C15);
+        let mut r = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
         let (mut l, t) = world();
         // (Every user's account answers for the tokens it issues, and
         // one token proxies everything: what is read twice by design, on

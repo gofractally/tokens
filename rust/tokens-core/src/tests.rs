@@ -1949,8 +1949,8 @@ fn run(seed: u64, blocks: u32, counts: &mut std::collections::BTreeMap<String, u
 fn query_plus_events_is_the_next_query() {
     let mut counts = std::collections::BTreeMap::new();
     let mut accepted = 0;
-    for seed in 1..=400 {
-        accepted += run(seed * 0x9E37_79B9_7F4A_7C15, 200, &mut counts);
+    for seed in 1..=400u64 {
+        accepted += run(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15), 200, &mut counts);
     }
     // The sequences must actually do things, not only be refused: every
     // kind of action has to have succeeded many times, and funds have to
