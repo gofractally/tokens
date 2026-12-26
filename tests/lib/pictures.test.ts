@@ -1,6 +1,6 @@
-import {logoIsAskedFor} from "@shared/components/network-logo";
+import {logoIsAskedFor} from "../../ui/shared/components/network-logo";
 // Whether there is a picture is asked as data before the picture is asked
-// for (@shared/lib/pictures.ts, used by the account menu's avatar and the
+// for (../../ui/shared/lib/pictures.ts, used by the account menu's avatar and the
 // network's logo in this page's header). Seen 2026-12-10: this page asked
 // `/proxy/branding/network_logo` and `/proxy/profiles/avatar/<account>` on
 // every load, and both answered 404 (no logo, a new account).
@@ -8,7 +8,7 @@ import { suite } from "../spec";
 const { beforeEach, describe, expect, it } = suite("lib/pictures");
 
 
-import { askPicture, avatarPathOf, forgetPictures, logoPath } from "@shared/lib/pictures";
+import { askPicture, avatarPathOf, forgetPictures, logoPath } from "../../ui/shared/lib/pictures";
 
 /** A node whose services answer `answers[service]` to a query; it keeps what it was asked. */
 const node = (answers: Record<string, unknown>) => {

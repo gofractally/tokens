@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -8,7 +8,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@shared/shadcn/ui/dialog";
+} from "../../shared/shadcn/ui/dialog";
 
 import { MemoField, memoTooLong } from "./memo-field";
 

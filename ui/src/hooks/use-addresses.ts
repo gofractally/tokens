@@ -1,5 +1,5 @@
-import { addressHistoryQuery } from "@/generated/addressHistory.pql";
-import { type AddressArg } from "@/lib/commands";
+import { addressHistoryQuery } from "../generated/addressHistory.pql";
+import { type AddressArg } from "../lib/commands";
 
 import { addressVariables } from "./use-address-state";
 import { activityPageOfAnswer } from "./use-history";

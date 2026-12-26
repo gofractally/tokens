@@ -1,11 +1,11 @@
-import type { Group, GroupRow, Groups, RowAction } from "@/lib/groups";
+import type { Group, GroupRow, Groups, RowAction } from "../lib/groups";
 import type { ReactNode } from "react";
 
-import { Info } from "@/components/info";
-import { piecesOf } from "@/lib/groups";
+import { Info } from "./info";
+import { piecesOf } from "../lib/groups";
 
-import { cn } from "@shared/lib/utils";
-import { Button } from "@shared/shadcn/ui/button";
+import { cn } from "../../shared/lib/utils";
+import { Button } from "../../shared/shadcn/ui/button";
 
 // ONE TOKEN'S BALANCES IN THREE GROUPS (gofractally/psibase#2404): what
 // is the user's own, what others hold for the user, what the user holds

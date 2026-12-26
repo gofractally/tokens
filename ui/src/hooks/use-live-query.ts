@@ -2,7 +2,7 @@ import type { PqlTypedQuery } from "psio/pql-runtime";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { type Live, watchLive } from "@/lib/live";
+import { type Live, watchLive } from "../lib/live";
 
 /**
  * What a component holds of one live query: the members a page reads of a

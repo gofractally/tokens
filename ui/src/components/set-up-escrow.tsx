@@ -1,14 +1,14 @@
 import { useState } from "react";
 
-import { useCommand } from "@/hooks/use-command";
-import { FIRST_TRUSTEE_KIND, TAG_NOTE, typedTag } from "@/lib/addresses";
-import { type TermsArg, commands } from "@/lib/commands";
-import { ACCOUNT_PATTERN } from "@/lib/wallet";
+import { useCommand } from "../hooks/use-command";
+import { FIRST_TRUSTEE_KIND, TAG_NOTE, typedTag } from "../lib/addresses";
+import { type TermsArg, commands } from "../lib/commands";
+import { ACCOUNT_PATTERN } from "../lib/wallet";
 
-import { Button } from "@shared/shadcn/ui/button";
-import { Checkbox } from "@shared/shadcn/ui/checkbox";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
+import { Button } from "../../shared/shadcn/ui/button";
+import { Checkbox } from "../../shared/shadcn/ui/checkbox";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
 
 const NO_TERMS: TermsArg = {
     trusteeWithdraws: true,

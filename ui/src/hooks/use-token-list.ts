@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
-import { ownNamesQuery } from "@/generated/ownNames.pql";
-import { tokenListQuery } from "@/generated/tokenList.pql";
-import { written } from "@/lib/live";
-import { callWalletAs } from "@/lib/plugin";
-import { zTokenList } from "@/lib/token-list";
+import { ownNamesQuery } from "../generated/ownNames.pql";
+import { tokenListQuery } from "../generated/tokenList.pql";
+import { written } from "../lib/live";
+import { callWalletAs } from "../lib/plugin";
+import { zTokenList } from "../lib/token-list";
 
 import { useLiveQuery } from "./use-live-query";
 

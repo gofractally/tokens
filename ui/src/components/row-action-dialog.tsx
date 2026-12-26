@@ -1,14 +1,14 @@
-import type { Draft, Form, GroupRow, RowAction } from "@/lib/groups";
+import type { Draft, Form, GroupRow, RowAction } from "../lib/groups";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "../../vendor/tanstack--react-query.mjs";
 import { useState } from "react";
 
-import { Said } from "@/components/balance-groups";
+import { Said } from "./balance-groups";
 
-import { askForm } from "@/hooks/use-groups";
-import { withTyped } from "@/lib/groups";
+import { askForm } from "../hooks/use-groups";
+import { withTyped } from "../lib/groups";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -16,9 +16,9 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@shared/shadcn/ui/dialog";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
+} from "../../shared/shadcn/ui/dialog";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
 
 // WHAT A ROW'S ACTION ASKS BEFORE IT IS DONE (a memo with a claim, an
 // amount to withdraw, the terms of a token accepted with its first

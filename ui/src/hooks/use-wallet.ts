@@ -1,5 +1,5 @@
 import type { LiveStatus } from "./use-live-wallet";
-import type { Fuel, Wallet } from "@/lib/schemas";
+import type { Fuel, Wallet } from "../lib/schemas";
 
 import { createContext, useContext } from "react";
 

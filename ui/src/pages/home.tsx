@@ -1,18 +1,18 @@
-import { Link } from "react-router-dom";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { Actions } from "@/components/actions";
-import { Panel, PanelHeading } from "@/components/screen";
-import { Banner, Summary, YourTokens } from "@/components/token-list";
+import { Actions } from "../components/actions";
+import { Panel, PanelHeading } from "../components/screen";
+import { Banner, Summary, YourTokens } from "../components/token-list";
 
-import { useIsDesktop } from "@/hooks/use-is-desktop";
-import { type KeptBalance, useIssuerKept } from "@/hooks/use-issuer-kept";
-import { useTokenList } from "@/hooks/use-token-list";
-import { useWallet } from "@/hooks/use-wallet";
-import { formatAmount } from "@/lib/decimal";
-import { firstShown } from "@/lib/token-list";
-import { tokenName } from "@/lib/wallet";
+import { useIsDesktop } from "../hooks/use-is-desktop";
+import { type KeptBalance, useIssuerKept } from "../hooks/use-issuer-kept";
+import { useTokenList } from "../hooks/use-token-list";
+import { useWallet } from "../hooks/use-wallet";
+import { formatAmount } from "../lib/decimal";
+import { firstShown } from "../lib/token-list";
+import { tokenName } from "../lib/wallet";
 
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
+import { Skeleton } from "../../shared/shadcn/ui/skeleton";
 
 import { TokenScreen } from "./token";
 

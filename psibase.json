@@ -1,0 +1,21 @@
+{
+  "account": "tokens",
+  "dependencies": {
+    "ipfs": {
+      "reason": "Use Files to store an icon for a token you issue."
+    },
+    "profiles": {
+      "reason": "With permission, show an account's display name and picture."
+    },
+    "terms": {
+      "reason": "Show token terms from issuers that use the shared terms page."
+    },
+    "merkle": {
+      "reason": "Record a proof when a transfer requests one."
+    }
+  },
+  "site": {
+    "single-page": true,
+    "content-policy": "default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: branding.{{root}};font-src 'self';connect-src 'self' profiles.{{root}} tokens.{{root}};frame-src supervisor.{{root}} vault.{{root}};frame-ancestors 'self' home.{{root}};base-uri 'none';form-action 'self';object-src 'none';"
+  }
+}

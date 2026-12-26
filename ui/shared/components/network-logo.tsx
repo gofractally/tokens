@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 import { proxyUrl } from "@psibase/common-lib";
 
-import { brandingNotAsked, useBranding } from "@shared/hooks/use-branding";
-import { logoPath } from "@shared/lib/pictures";
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
+import { brandingNotAsked, useBranding } from "../hooks/use-branding";
+import { logoPath } from "../lib/pictures";
+import { Skeleton } from "../shadcn/ui/skeleton";
 
 interface Props extends React.ComponentProps<"div"> {
     producerName?: string;

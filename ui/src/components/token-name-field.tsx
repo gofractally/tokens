@@ -1,8 +1,8 @@
-import { Info } from "@/components/info";
-import { MAX_TOKEN_NAME_LENGTH } from "@/lib/wallet";
+import { Info } from "./info";
+import { MAX_TOKEN_NAME_LENGTH } from "../lib/wallet";
 
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
 
 /** The most characters a token's name has: nothing longer can be typed. */
 export const NAME_LENGTH = MAX_TOKEN_NAME_LENGTH;

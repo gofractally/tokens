@@ -23,8 +23,8 @@ import {
 
 import { type ApproveRequestData, approveRequestQuery } from "../generated/approveRequest.pql";
 import { type ApproveTokenData, approveTokenQuery } from "../generated/approveToken.pql";
-import { framed, leaveTo } from "../lib/host";
-import { type Live, watchLive, written } from "../lib/live";
+import { framed, leaveTo } from "../lib/host.ts";
+import { type Live, watchLive, written } from "../lib/live.ts";
 import {
     type Asking,
     type Requested,

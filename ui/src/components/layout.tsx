@@ -1,35 +1,35 @@
-import { Coins, List, Plus, Settings, Wallet } from "lucide-react";
+import { Coins, List, Plus, Settings, Wallet } from "../../vendor/lucide-react.mjs";
 import { useMemo } from "react";
-import { Link, NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useMatch } from "../../vendor/react-router-dom.mjs";
 
 import { ownsTab, siblingUrl } from "@psibase/common-lib";
 
-import { LiveIndicator } from "@/components/live-indicator";
-import { SignInCard } from "@/components/sign-in-card";
-import { TokenIcon } from "@/components/token-icon";
-import { Banner, Summary, YourTokens } from "@/components/token-list";
+import { LiveIndicator } from "./live-indicator";
+import { SignInCard } from "./sign-in-card";
+import { TokenIcon } from "./token-icon";
+import { Banner, Summary, YourTokens } from "./token-list";
 
-import { useAfterPaint } from "@/hooks/use-after-paint";
-import { useFuel } from "@/hooks/use-fuel";
-import { useIsDesktop } from "@/hooks/use-is-desktop";
-import { useLiveWallet } from "@/hooks/use-live-wallet";
-import { useTokenList } from "@/hooks/use-token-list";
-import { useIssuedTokens } from "@/hooks/use-tokens";
-import { WalletContext, type WalletContextValue } from "@/hooks/use-wallet";
-import { formatAmount } from "@/lib/decimal";
-import { ownHeader } from "@/lib/own-chrome";
-import { firstShown } from "@/lib/token-list";
-import { tokenName, withFuelCredit } from "@/lib/wallet";
+import { useAfterPaint } from "../hooks/use-after-paint";
+import { useFuel } from "../hooks/use-fuel";
+import { useIsDesktop } from "../hooks/use-is-desktop";
+import { useLiveWallet } from "../hooks/use-live-wallet";
+import { useTokenList } from "../hooks/use-token-list";
+import { useIssuedTokens } from "../hooks/use-tokens";
+import { WalletContext, type WalletContextValue } from "../hooks/use-wallet";
+import { formatAmount } from "../lib/decimal";
+import { ownHeader } from "../lib/own-chrome";
+import { firstShown } from "../lib/token-list";
+import { tokenName, withFuelCredit } from "../lib/wallet";
 
-import { AccountMenu } from "@shared/components/account-menu";
-import { NetworkLogo } from "@shared/components/network-logo";
-import { useCurrentUser } from "@shared/hooks/use-current-user";
-import { cn } from "@shared/lib/utils";
-import { Button } from "@shared/shadcn/ui/button";
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
+import { AccountMenu } from "../../shared/components/account-menu";
+import { NetworkLogo } from "../../shared/components/network-logo";
+import { useCurrentUser } from "../../shared/hooks/use-current-user";
+import { cn } from "../../shared/lib/utils";
+import { Button } from "../../shared/shadcn/ui/button";
+import { Skeleton } from "../../shared/shadcn/ui/skeleton";
 
 const PLACES = [
-    { to: "/", label: "Wallet", Icon: Wallet },
+    { to: "/", label: "Tokens", Icon: Wallet },
     { to: "/history", label: "Activity", Icon: List },
     { to: "/issuer", label: "Issue", Icon: Coins },
     { to: "/settings", label: "Settings", Icon: Settings },
@@ -38,7 +38,7 @@ const PLACES = [
 /**
  * Whether a link of the navigation is the place the visitor is in. A
  * token's screen and the send, receive and request forms are reached from
- * the Wallet place and belong to it.
+ * the Tokens place and belong to it.
  */
 const useIsHere = () => {
     const { pathname } = useLocation();
@@ -58,7 +58,7 @@ const TabBar = ({ waiting }: { waiting: number }) => {
     const isHere = useIsHere();
     return (
         <nav
-            aria-label="Wallet"
+            aria-label="Tokens"
             data-testid="tabbar"
             className="bg-background fixed inset-x-0 bottom-0 z-20 flex h-[calc(49px+env(safe-area-inset-bottom))] border-t pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
         >
@@ -103,7 +103,7 @@ const SideNav = () => {
     const isHere = useIsHere();
     return (
         <nav
-            aria-label="Wallet"
+            aria-label="Tokens"
             data-testid="tabbar"
             className="space-y-0.5 px-3 pb-3"
         >
@@ -208,7 +208,7 @@ const Sidebar = ({
     const list = useTokenList(user);
     const open = useMatch("/token/:id")?.params.id;
     const home = useMatch("/") !== null;
-    // On the Wallet place with nothing chosen, the first token is shown.
+    // On the Tokens place with nothing chosen, the first token is shown.
     const selected =
         open !== undefined
             ? Number(open)
@@ -231,7 +231,7 @@ const Sidebar = ({
                 {!header && (
                     <div className="flex items-center justify-between px-5 pb-2 pt-1">
                         <span className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">
-                            Wallet
+                            Tokens
                         </span>
                         <LiveIndicator status={status} />
                     </div>

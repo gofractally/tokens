@@ -15,7 +15,7 @@
 // it; a record read another way holds the number's text). `me` is the
 // user as the plugin's answer names it (`user`).
 
-import { accountNumberFromString } from "@shared/lib/account-codec";
+import { accountNumberFromString } from "../../shared/lib/account-codec";
 
 import { formatAmount } from "./decimal";
 

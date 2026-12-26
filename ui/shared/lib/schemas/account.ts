@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../../../vendor/zod.mjs";
 import { MAX_ACCOUNT_NAME_LENGTH, MAX_SUBACCOUNT } from "../account-form.ts";
 
 /** Minimum length for network account names (empty names encode to 0). */

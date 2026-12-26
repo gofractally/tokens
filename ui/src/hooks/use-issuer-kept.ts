@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { keptByIssuerQuery } from "@/generated/keptByIssuer.pql";
-import { ownAddress } from "@/lib/commands";
-import { type TokenInfo, zAddressState } from "@/lib/schemas";
-import { noteTokens } from "@/lib/wallet";
+import { keptByIssuerQuery } from "../generated/keptByIssuer.pql";
+import { ownAddress } from "../lib/commands";
+import { type TokenInfo, zAddressState } from "../lib/schemas";
+import { noteTokens } from "../lib/wallet";
 
 import { addressVariables } from "./use-address-state";
 import { tokenOfAnswer } from "./use-live-wallet";

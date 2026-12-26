@@ -1,25 +1,25 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "../../vendor/react-router-dom.mjs";
 
-import { FormScreen } from "@/components/screen";
-import { TokenIcon } from "@/components/token-icon";
+import { FormScreen } from "../components/screen";
+import { TokenIcon } from "../components/token-icon";
 
-import { useCommand } from "@/hooks/use-command";
-import { useToken } from "@/hooks/use-tokens";
-import { useWallet } from "@/hooks/use-wallet";
-import { leaveTo, rootHost } from "@/lib/host";
-import { commands } from "@/lib/commands";
-import { formatAmount, normalizeAmount, toUnits } from "@/lib/decimal";
-import { invoiceReturn, parseInvoice } from "@/lib/request-link";
+import { useCommand } from "../hooks/use-command";
+import { useToken } from "../hooks/use-tokens";
+import { useWallet } from "../hooks/use-wallet";
+import { leaveTo, rootHost } from "../lib/host";
+import { commands } from "../lib/commands";
+import { formatAmount, normalizeAmount, toUnits } from "../lib/decimal";
+import { invoiceReturn, parseInvoice } from "../lib/request-link";
 import {
     balanceOf,
     iconShownFor,
     tokenName,
     tokenOf,
     waitingToClaim,
-} from "@/lib/wallet";
+} from "../lib/wallet";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 
 /** The network's host, which this app's host is a subdomain of. */
 

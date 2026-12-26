@@ -1,12 +1,12 @@
-import type { TokenInfo } from "@/lib/schemas";
+import type { TokenInfo } from "../lib/schemas";
 
-import { useAcceptance } from "@/hooks/use-acceptance";
-import { useCommand } from "@/hooks/use-command";
-import { commands } from "@/lib/commands";
-import { issuerRights, termsUrl } from "@/lib/issuer";
-import { tokenName } from "@/lib/wallet";
+import { useAcceptance } from "../hooks/use-acceptance";
+import { useCommand } from "../hooks/use-command";
+import { commands } from "../lib/commands";
+import { issuerRights, termsUrl } from "../lib/issuer";
+import { tokenName } from "../lib/wallet";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 
 /**
  * What a token's issuer may do, each right as a sentence, with the

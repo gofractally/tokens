@@ -1,7 +1,7 @@
 import textCases from "../../client-plugin/tests/view-cases.json?raw";
 import { window as testWindow } from "../host";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "../../ui/vendor/react-router-dom.mjs";
 import { suite } from "../spec";
 const { afterEach, describe, expect, it } = suite("components/balance-groups");
 

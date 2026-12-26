@@ -1,18 +1,18 @@
-import type { Wallet } from "@/lib/schemas";
+import type { Wallet } from "../lib/schemas";
 
 import { useState } from "react";
 
-import { Said } from "@/components/balance-groups";
+import { Said } from "./balance-groups";
 
-import { useAccountChanged } from "@/hooks/use-command";
-import { type AcceptAllVerb, acceptAllLabel, acceptable } from "@/lib/accept-all";
-import { commands, give } from "@/lib/commands";
-import { type Form, zForm, zReceipt } from "@/lib/groups";
-import { thisApp } from "@/lib/host";
+import { useAccountChanged } from "../hooks/use-command";
+import { type AcceptAllVerb, acceptAllLabel, acceptable } from "../lib/accept-all";
+import { commands, give } from "../lib/commands";
+import { type Form, zForm, zReceipt } from "../lib/groups";
+import { thisApp } from "../lib/host";
 
 import { account } from "@psibase/common-lib";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -20,8 +20,8 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@shared/shadcn/ui/dialog";
-import { toast } from "@shared/shadcn/ui/sonner";
+} from "../../shared/shadcn/ui/dialog";
+import { toast } from "../../shared/shadcn/ui/sonner";
 
 /**
  * "ACCEPT ALL" (gofractally/psibase#2549): one button over the transfers

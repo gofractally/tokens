@@ -1,10 +1,10 @@
-import { Pencil } from "lucide-react";
+import { Pencil } from "../../vendor/lucide-react.mjs";
 import { type FormEvent, type ReactNode, useState } from "react";
 
-import { useArrange, useOwnName } from "@/hooks/use-token-list";
-import { OWN_NAME_MAX } from "@/lib/token-list";
+import { useArrange, useOwnName } from "../hooks/use-token-list";
+import { OWN_NAME_MAX } from "../lib/token-list";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 
 /**
  * THE NAME AT THE HEAD OF A TOKEN'S SCREEN: the person's own name for the

@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
-import { findTokenQuery } from "@/generated/findToken.pql";
-import { issuedTokensQuery } from "@/generated/issuedTokens.pql";
-import { tokenQuery } from "@/generated/token.pql";
-import { tokensQuery } from "@/generated/tokens.pql";
-import { TOKEN_NAME_PATTERN, followsToken, noteTokens } from "@/lib/wallet";
+import { findTokenQuery } from "../generated/findToken.pql";
+import { issuedTokensQuery } from "../generated/issuedTokens.pql";
+import { tokenQuery } from "../generated/token.pql";
+import { tokensQuery } from "../generated/tokens.pql";
+import { TOKEN_NAME_PATTERN, followsToken, noteTokens } from "../lib/wallet";
 
 import { tokenOfAnswer } from "./use-live-wallet";
 import { useLiveQuery } from "./use-live-query";

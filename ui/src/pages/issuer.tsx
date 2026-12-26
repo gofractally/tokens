@@ -1,22 +1,22 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import dayjs from "dayjs";
+import { useInfiniteQuery, useQuery } from "../../vendor/tanstack--react-query.mjs";
+import dayjs from "../../vendor/dayjs.mjs";
 import { useRef, useState } from "react";
 
 import { type NeedsUser, needsUser } from "@psibase/common-lib";
-import { Link } from "react-router-dom";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { AmountDialog } from "@/components/amount-dialog";
-import { TokenName } from "@/components/info";
-import { TokenFacts } from "@/components/token-facts";
-import { TokenIcon } from "@/components/token-icon";
-import { TokenNameField } from "@/components/token-name-field";
+import { AmountDialog } from "../components/amount-dialog";
+import { TokenName } from "../components/info";
+import { TokenFacts } from "../components/token-facts";
+import { TokenIcon } from "../components/token-icon";
+import { TokenNameField } from "../components/token-name-field";
 
-import { useAddressState } from "@/hooks/use-address-state";
-import { useCommand } from "@/hooks/use-command";
-import { historyFrom, tokenHistoryOf } from "@/hooks/use-history";
-import { useIssuedTokens } from "@/hooks/use-tokens";
-import { useWallet } from "@/hooks/use-wallet";
-import { commands, ownAddress } from "@/lib/commands";
+import { useAddressState } from "../hooks/use-address-state";
+import { useCommand } from "../hooks/use-command";
+import { historyFrom, tokenHistoryOf } from "../hooks/use-history";
+import { useIssuedTokens } from "../hooks/use-tokens";
+import { useWallet } from "../hooks/use-wallet";
+import { commands, ownAddress } from "../lib/commands";
 import {
     MAX_ICON_BYTES,
     MAX_PRECISION,
@@ -29,25 +29,25 @@ import {
     largestAmount,
     normalizeAmount,
     toUnits,
-} from "@/lib/decimal";
-import { appCalled } from "@/lib/host";
+} from "../lib/decimal";
+import { appCalled } from "../lib/host";
 import {
     CANCELLED,
     PROXY,
     RUN_BY_ISSUER,
     cancellation,
     proxyWords,
-} from "@/lib/issuer";
-import QueryKey from "@/lib/query-keys";
+} from "../lib/issuer";
+import QueryKey from "../lib/query-keys";
 import {
     type HolderPage,
     type HolderStanding,
     type TokenInfo,
     zHolderPage,
     zHolderStanding,
-} from "@/lib/schemas";
-import { callWallet, callWalletAs, walletPlugin } from "@/lib/plugin";
-import { ACCOUNT_PATTERN, tokenName } from "@/lib/wallet";
+} from "../lib/schemas";
+import { callWallet, callWalletAs, walletPlugin } from "../lib/plugin";
+import { ACCOUNT_PATTERN, tokenName } from "../lib/wallet";
 
 import {
     AlertDialog,
@@ -58,19 +58,19 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from "@shared/shadcn/ui/alert-dialog";
-import { Button } from "@shared/shadcn/ui/button";
+} from "../../shared/shadcn/ui/alert-dialog";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@shared/shadcn/ui/card";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
-import { Switch } from "@shared/shadcn/ui/switch";
+} from "../../shared/shadcn/ui/card";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
+import { Skeleton } from "../../shared/shadcn/ui/skeleton";
+import { Switch } from "../../shared/shadcn/ui/switch";
 
 const ICON_TYPES = ["image/png", "image/jpeg", "image/webp"];
 

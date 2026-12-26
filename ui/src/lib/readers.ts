@@ -2,7 +2,7 @@
 // it: the apps the user was asked about reading, on this device, their
 // balances, what waits for them to accept, and which tokens they have
 // accepted or rejected, and what the user answered.
-import { z } from "zod";
+import { z } from "../../vendor/zod.mjs";
 
 export const zReader = z.object({ app: z.string(), allowed: z.boolean() });
 export type Reader = z.infer<typeof zReader>;

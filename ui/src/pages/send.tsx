@@ -4,41 +4,41 @@ import {
     useLocation,
     useNavigate,
     useSearchParams,
-} from "react-router-dom";
+} from "../../vendor/react-router-dom.mjs";
 
-import { Info } from "@/components/info";
-import { MemoField, memoTooLong } from "@/components/memo-field";
-import { FormScreen } from "@/components/screen";
-import { TokenSelect } from "@/components/token-select";
+import { Info } from "../components/info";
+import { MemoField, memoTooLong } from "../components/memo-field";
+import { FormScreen } from "../components/screen";
+import { TokenSelect } from "../components/token-select";
 
-import { useCommand } from "@/hooks/use-command";
-import { useIssuerKept } from "@/hooks/use-issuer-kept";
-import { useWallet } from "@/hooks/use-wallet";
-import { commands } from "@/lib/commands";
+import { useCommand } from "../hooks/use-command";
+import { useIssuerKept } from "../hooks/use-issuer-kept";
+import { useWallet } from "../hooks/use-wallet";
+import { commands } from "../lib/commands";
 import {
     formatAmount,
     isZero,
     normalizeAmount,
     notAnAmount,
     toUnits,
-} from "@/lib/decimal";
-import { bridgeSendLink, elsewhere, isHere } from "@/lib/host";
-import { balancesKeptByIssuer } from "@/lib/issuer";
-import { TO_HINT, TO_WORDS, quietProps } from "@/lib/quiet";
-import { parseRequest } from "@/lib/request-link";
+} from "../lib/decimal";
+import { bridgeSendLink, elsewhere, isHere } from "../lib/host";
+import { balancesKeptByIssuer } from "../lib/issuer";
+import { TO_HINT, TO_WORDS, quietProps } from "../lib/quiet";
+import { parseRequest } from "../lib/request-link";
 import {
     ACCOUNT_PATTERN,
     spendable,
     tokenName,
     tokenOf,
     waitingToClaim,
-} from "@/lib/wallet";
+} from "../lib/wallet";
 
-import { Alert, AlertDescription, AlertTitle } from "@shared/shadcn/ui/alert";
-import { Button } from "@shared/shadcn/ui/button";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
-import { Switch } from "@shared/shadcn/ui/switch";
+import { Alert, AlertDescription, AlertTitle } from "../../shared/shadcn/ui/alert";
+import { Button } from "../../shared/shadcn/ui/button";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
+import { Switch } from "../../shared/shadcn/ui/switch";
 
 /** A token chosen with a button on another page of this app. */
 const tokenFromState = (state: unknown): number | undefined =>

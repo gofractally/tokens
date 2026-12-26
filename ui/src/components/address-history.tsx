@@ -1,11 +1,11 @@
-import dayjs from "dayjs";
+import dayjs from "../../vendor/dayjs.mjs";
 
-import { useAddressHistory } from "@/hooks/use-addresses";
-import { describeActivity, sameAccount } from "@/lib/activity";
-import { type AddressArg } from "@/lib/commands";
-import { formatAmount } from "@/lib/decimal";
+import { useAddressHistory } from "../hooks/use-addresses";
+import { describeActivity, sameAccount } from "../lib/activity";
+import { type AddressArg } from "../lib/commands";
+import { formatAmount } from "../lib/decimal";
 
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
+import { Skeleton } from "../../shared/shadcn/ui/skeleton";
 
 /**
  * The history of one address. A payment that waited has two entries, each

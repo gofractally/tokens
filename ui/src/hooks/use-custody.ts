@@ -1,5 +1,5 @@
-import { custodyQuery } from "@/generated/custody.pql";
-import { zCustody } from "@/lib/schemas";
+import { custodyQuery } from "../generated/custody.pql";
+import { zCustody } from "../lib/schemas";
 
 import { useLiveQuery } from "./use-live-query";
 

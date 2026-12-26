@@ -1,11 +1,11 @@
-import type { TokenInfo } from "@/lib/schemas";
+import type { TokenInfo } from "../lib/schemas";
 
-import { Info } from "@/components/info";
+import { Info } from "./info";
 
-import { useTokenStats } from "@/hooks/use-token-stats";
-import { formatAmount, fromUnits, toUnits } from "@/lib/decimal";
-import { issuerRights, termsUrl } from "@/lib/issuer";
-import { type TokenStats, USE_EXPLAINED, useLines } from "@/lib/stats";
+import { useTokenStats } from "../hooks/use-token-stats";
+import { formatAmount, fromUnits, toUnits } from "../lib/decimal";
+import { issuerRights, termsUrl } from "../lib/issuer";
+import { type TokenStats, USE_EXPLAINED, useLines } from "../lib/stats";
 
 const Fact = ({ label, value }: { label: string; value: string }) => (
     <div className="flex justify-between gap-4 py-1.5 text-sm">

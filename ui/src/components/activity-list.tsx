@@ -1,6 +1,6 @@
-import type { Activity, Wallet } from "@/lib/schemas";
+import type { Activity, Wallet } from "../lib/schemas";
 
-import dayjs from "dayjs";
+import dayjs from "../../vendor/dayjs.mjs";
 import {
     ArrowDown,
     ArrowUp,
@@ -9,18 +9,18 @@ import {
     Plus,
     X,
     type LucideIcon,
-} from "lucide-react";
-import { Link } from "react-router-dom";
+} from "../../vendor/lucide-react.mjs";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { useAfterPaint } from "@/hooks/use-after-paint";
-import { useHistory } from "@/hooks/use-history";
-import { describeActivity } from "@/lib/activity";
-import { formatAmount } from "@/lib/decimal";
-import { tokenName } from "@/lib/wallet";
+import { useAfterPaint } from "../hooks/use-after-paint";
+import { useHistory } from "../hooks/use-history";
+import { describeActivity } from "../lib/activity";
+import { formatAmount } from "../lib/decimal";
+import { tokenName } from "../lib/wallet";
 
-import { cn } from "@shared/lib/utils";
-import { Button } from "@shared/shadcn/ui/button";
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
+import { cn } from "../../shared/lib/utils";
+import { Button } from "../../shared/shadcn/ui/button";
+import { Skeleton } from "../../shared/shadcn/ui/skeleton";
 
 const EFFECT = {
     in: { sign: "+", className: "text-emerald-500" },

@@ -13,7 +13,7 @@
 
 // (By its file: the library's index needs a browser, and this module is
 // also read by tests that have none.)
-import { cidText } from "../../../../CommonApi/common/packages/common-lib/src/cid";
+import { cidText } from "../../common/cid";
 
 /** The account of the app this page is of: the first label of its host. */
 export const thisApp = (host: string = window.location.hostname) =>

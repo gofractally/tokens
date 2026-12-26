@@ -1,12 +1,12 @@
 import raw4 from "../../ui/src/approve/main.ts?raw";
-import raw3 from "../../ui/approve.html?raw";
+import raw3 from "../../site/approve.html?raw";
 import raw2 from "../../ui/src/router.tsx?raw";
 import raw1 from "../../ui/src/wallet.css?raw";
 import raw0 from "../../ui/src/pages/send.tsx?raw";
 import { suite } from "../spec";
 const { describe, expect, it } = suite("lib/quiet");
 
-import { WORDS_A_MANAGER_READS } from "../../../../CommonApi/common/packages/common-lib/src/quiet-field";
+import { WORDS_A_MANAGER_READS } from "../../ui/common/quiet-field";
 import { TO_HINT, TO_WORDS, type ViewState, leavingOnViewChange, quietProps } from "../../ui/src/lib/quiet";
 
 const state = (key: string, navigation = "idle"): ViewState => ({ location: { key }, navigation: { state: navigation } });

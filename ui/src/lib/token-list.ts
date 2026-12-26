@@ -1,6 +1,6 @@
 import { zFigure, zPluginToken } from "./groups";
 
-import { z } from "zod";
+import { z } from "../../vendor/zod.mjs";
 
 // THE PERSON'S OWN LIST OF THEIR TOKENS, as the wallet's client plugin
 // answers it (`tokenList`, gofractally/psibase#2848): in the order the

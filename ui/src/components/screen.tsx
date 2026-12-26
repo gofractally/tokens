@@ -1,12 +1,12 @@
-import { ChevronLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ChevronLeft } from "../../vendor/lucide-react.mjs";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { cn } from "@shared/lib/utils";
+import { cn } from "../../shared/lib/utils";
 
 /** The way back from a screen that was opened from another. */
 export const Back = ({
     to = "/",
-    label = "Wallet",
+    label = "Tokens",
 }: {
     to?: string;
     label?: string;

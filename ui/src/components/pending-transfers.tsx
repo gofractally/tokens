@@ -1,16 +1,16 @@
-import type { PendingTransfer, Wallet } from "@/lib/schemas";
+import type { PendingTransfer, Wallet } from "../lib/schemas";
 
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { AcceptAll } from "@/components/accept-all";
+import { AcceptAll } from "./accept-all";
 
-import { useCommand } from "@/hooks/use-command";
-import { commands } from "@/lib/commands";
-import { formatAmount } from "@/lib/decimal";
-import { acceptedIn, stateOf, tokenName } from "@/lib/wallet";
+import { useCommand } from "../hooks/use-command";
+import { commands } from "../lib/commands";
+import { formatAmount } from "../lib/decimal";
+import { acceptedIn, stateOf, tokenName } from "../lib/wallet";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 
 /** One transfer that waits, with what can be done about it. */
 const Waiting = ({

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { z } from "zod";
+import { z } from "../../vendor/zod.mjs";
 
-import { type HistoryData, historyQuery } from "@/generated/history.pql";
-import { mergeHead } from "@/lib/history-merge";
-import { numbered } from "@/lib/live";
-import { camel } from "@/lib/plugin";
-import { type ActivityPage, zActivityPage } from "@/lib/schemas";
+import { type HistoryData, historyQuery } from "../generated/history.pql";
+import { mergeHead } from "../lib/history-merge";
+import { numbered } from "../lib/live";
+import { camel } from "../lib/plugin";
+import { type ActivityPage, zActivityPage } from "../lib/schemas";
 
 import { useLiveQueries, useLiveQuery } from "./use-live-query";
 import { useNamedTokens } from "./use-tokens";

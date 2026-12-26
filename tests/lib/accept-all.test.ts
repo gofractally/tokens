@@ -1,4 +1,4 @@
-import api from "../../client-plugin/api/src/lib.rs?raw";
+import api from "../../rust/tokens-client-api/src/lib.rs?raw";
 // "ACCEPT ALL" (gofractally/psibase#2549): which waiting transfers the one
 // button covers, and its words. The button is shown in both places a
 // waiting transfer is (Activity, a token's own screen) from these two

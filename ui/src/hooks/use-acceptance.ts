@@ -1,6 +1,6 @@
-import { acceptanceQuery } from "@/generated/acceptance.pql";
-import { zHolderStanding } from "@/lib/schemas";
-import { noteTokens } from "@/lib/wallet";
+import { acceptanceQuery } from "../generated/acceptance.pql";
+import { zHolderStanding } from "../lib/schemas";
+import { noteTokens } from "../lib/wallet";
 
 import { tokenOfAnswer } from "./use-live-wallet";
 import { useLiveQuery } from "./use-live-query";

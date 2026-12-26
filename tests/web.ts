@@ -1,3 +1,4 @@
+import "./contract.test";
 import { run } from "./spec";
 import "./approve/ask.test";
 import "./approve/main.test";

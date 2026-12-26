@@ -1,13 +1,13 @@
-import { useForgetReader, useReaders } from "@/hooks/use-readers";
+import { useForgetReader, useReaders } from "../hooks/use-readers";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@shared/shadcn/ui/card";
+} from "../../shared/shadcn/ui/card";
 
 /**
  * "Apps that can read your balances": the read grants the user gave on

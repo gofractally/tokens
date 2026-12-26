@@ -1,14 +1,14 @@
-import { Wallet } from "lucide-react";
+import { Wallet } from "../../vendor/lucide-react.mjs";
 
-import { useConnectAccount } from "@shared/hooks/use-connect-account";
-import { Button } from "@shared/shadcn/ui/button";
+import { useConnectAccount } from "../../shared/hooks/use-connect-account";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Card,
     CardDescription,
     CardFooter,
     CardHeader,
     CardTitle,
-} from "@shared/shadcn/ui/card";
+} from "../../shared/shadcn/ui/card";
 
 /**
  * Shown in place of every page while nobody is signed in.
@@ -26,7 +26,7 @@ export const SignInCard = ({ inDock = false }: { inDock?: boolean }) => {
                 <div className="mx-auto">
                     <Wallet className="h-12 w-12" />
                 </div>
-                <CardTitle>Wallet</CardTitle>
+                <CardTitle>Tokens</CardTitle>
                 <CardDescription>
                     Hold, send and receive tokens, and create your own.
                 </CardDescription>

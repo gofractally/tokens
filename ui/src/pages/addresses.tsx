@@ -1,4 +1,4 @@
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "../../vendor/react-router-dom.mjs";
 
 /**
  * /token/<number>/addresses was a page of its own: every address of a

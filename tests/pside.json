@@ -1,26 +1,12 @@
 {
   "entry": "tests/web.ts",
   "imports": {
-    "../../../../../../external/psio/js/src/compress-name": "tests/psio/compress-name.js",
-    "../../../../../shared-ui/": "ui/shared/",
-    "../../../../CommonApi/common/packages/common-lib/src/": "ui/common/",
-    "../lib/host": "tests/approve/host.ts",
-    "../lib/live": "tests/approve/bridge.ts",
-    "@/": "ui/src/",
+    "../lib/host.ts": "tests/approve/host.ts",
+    "../lib/live.ts": "tests/approve/bridge.ts",
     "@psibase/common-lib": "tests/host.ts",
-    "@radix-ui/react-label": "tests/vendor/label.mjs",
-    "@radix-ui/react-popover": "tests/vendor/popover.mjs",
-    "@shared/": "ui/shared/",
-    "@shared/hooks/use-branding": "tests/host.ts",
-    "@shared/shadcn/ui/sonner": "tests/host.ts",
-    "class-variance-authority": "tests/vendor/style.mjs",
-    "clsx": "tests/vendor/style.mjs",
-    "lucide-react": "tests/vendor/icons.mjs",
-    "radix-ui": "tests/vendor/style.mjs",
     "react-dom/server": "tests/vendor/static.mjs",
-    "react-router-dom": "tests/vendor/router.mjs",
-    "tailwind-merge": "tests/vendor/style.mjs",
-    "zod": "tests/vendor/zod.mjs"
+    "../hooks/use-branding": "tests/host.ts",
+    "../../shared/shadcn/ui/sonner": "tests/host.ts"
   },
   "preamble": {
     "ui/src/lib/live.ts": "import {setTimeout,clearTimeout} from \"../../../tests/clock\";",
@@ -28,9 +14,16 @@
     "ui/src/approve/main.ts": "import {Date, performance, document, window} from \"../../../tests/approve/host\";"
   },
   "queries": "ui/src/queries",
-  "schema": "tests/schema.bin",
+  "schema": "rust/tokens-client-api/schema.bin",
   "generated": "ui/src/generated",
   "mount": {
     "ui/src/approve/main.ts": "mountApproval"
-  }
+  },
+  "worker": {
+    "library": "tokens-core",
+    "output": "site/ledger-tests.wasm"
+  },
+  "artifacts": [
+    "site/ledger-tests.wasm"
+  ]
 }

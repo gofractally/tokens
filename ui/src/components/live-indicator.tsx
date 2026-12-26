@@ -1,6 +1,6 @@
-import type { LiveStatus } from "@/hooks/use-live-wallet";
+import type { LiveStatus } from "../hooks/use-live-wallet";
 
-import { cn } from "@shared/lib/utils";
+import { cn } from "../../shared/lib/utils";
 
 const TEXT: Record<LiveStatus, string> = {
     connecting: "Connecting",

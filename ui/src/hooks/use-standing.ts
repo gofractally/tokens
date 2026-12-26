@@ -1,14 +1,14 @@
-import { useMutation } from "@tanstack/react-query";
-import { z } from "zod";
+import { useMutation } from "../../vendor/tanstack--react-query.mjs";
+import { z } from "../../vendor/zod.mjs";
 
-import { permissionsQuery } from "@/generated/permissions.pql";
-import { numbered } from "@/lib/live";
-import { callWalletAs } from "@/lib/plugin";
-import { zStandingPermission } from "@/lib/schemas";
+import { permissionsQuery } from "../generated/permissions.pql";
+import { numbered } from "../lib/live";
+import { callWalletAs } from "../lib/plugin";
+import { zStandingPermission } from "../lib/schemas";
 
 import { useLiveQuery } from "./use-live-query";
 
-import { toast } from "@shared/shadcn/ui/sonner";
+import { toast } from "../../shared/shadcn/ui/sonner";
 
 // STANDING PERMISSIONS ARE KEPT BY THE WALLET'S CLIENT PLUGIN: the same
 // records a payment another app asks for is counted against

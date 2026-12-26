@@ -1,7 +1,7 @@
-import { ArrowDown, ArrowLeftRight, ArrowUp } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowDown, ArrowLeftRight, ArrowUp } from "../../vendor/lucide-react.mjs";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { cn } from "@shared/lib/utils";
+import { cn } from "../../shared/lib/utils";
 
 const ACTIONS = [
     { to: "/send", label: "Send", Icon: ArrowUp, primary: true },

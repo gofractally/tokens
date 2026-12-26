@@ -3,7 +3,7 @@
 // A link names the token by its number, which never changes.
 // Nothing about it is on chain, and it is the only place this app puts
 // anything in an address.
-import { accountNamePattern } from "../../../../../shared-ui/lib/account-form.ts";
+import { accountNamePattern } from "../../shared/lib/account-form.ts";
 import { MAX_MEMO_BYTES, byteLength } from "./decimal";
 
 export type PaymentRequest = {

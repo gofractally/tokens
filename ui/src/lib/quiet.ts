@@ -2,7 +2,7 @@
 // view changes. What such a field says to a browser is the library's (common-lib `quiet-field.ts`): Safari drew its
 // list of saved accounts over "To" while the placeholder said "Account name, or name@network", though the field
 // had `autocomplete="off"`; and the list stayed over the next view, because the field was still focused.
-import { type FieldWords, leaveField, quietProps } from "../../../../CommonApi/common/packages/common-lib/src/quiet-field";
+import { type FieldWords, leaveField, quietProps } from "../../common/quiet-field";
 
 export { leaveField, quietProps };
 

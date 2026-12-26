@@ -1,30 +1,30 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "../../vendor/react-router-dom.mjs";
 
-import { MemoField, memoTooLong } from "@/components/memo-field";
-import { FormScreen } from "@/components/screen";
-import { TokenSelect } from "@/components/token-select";
+import { MemoField, memoTooLong } from "../components/memo-field";
+import { FormScreen } from "../components/screen";
+import { TokenSelect } from "../components/token-select";
 
-import { useFoundToken } from "@/hooks/use-tokens";
-import { useWallet } from "@/hooks/use-wallet";
+import { useFoundToken } from "../hooks/use-tokens";
+import { useWallet } from "../hooks/use-wallet";
 import {
     isZero,
     normalizeAmount,
     notAnAmount,
     plainAmount,
-} from "@/lib/decimal";
-import { buildRequestLink } from "@/lib/request-link";
+} from "../lib/decimal";
+import { buildRequestLink } from "../lib/request-link";
 import {
     TOKEN_NAME_PATTERN,
     listedBalances,
     notIssuersToken,
     tokenName,
     tokenOf,
-} from "@/lib/wallet";
+} from "../lib/wallet";
 
-import { CopyButton } from "@shared/components/copy-button";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
+import { CopyButton } from "../../shared/components/copy-button";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
 
 /**
  * Asking for a payment: a link to the payer's own wallet with the

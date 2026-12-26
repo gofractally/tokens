@@ -1,10 +1,10 @@
-import { accountNamePattern } from "../../../../../shared-ui/lib/account-form.ts";
+import { accountNamePattern } from "../../shared/lib/account-form.ts";
 import type { Fuel, TokenInfo, TokenState, Wallet } from "./schemas";
 
 import {
     MAX_ACCOUNT_NAME_LENGTH,
     MAX_SUBACCOUNT,
-} from "@shared/lib/schemas/account";
+} from "../../shared/lib/schemas/account";
 
 import { type Tag, NO_TAG } from "./addresses";
 import { formatAmount, fromUnits, sumAmounts } from "./decimal";

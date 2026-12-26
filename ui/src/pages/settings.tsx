@@ -1,23 +1,23 @@
-import type { StandingPermission } from "@/lib/schemas";
+import type { StandingPermission } from "../lib/schemas";
 
-import { Link } from "react-router-dom";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { useRevokeStanding, useStanding } from "@/hooks/use-standing";
-import { useWallet } from "@/hooks/use-wallet";
-import { formatAmount } from "@/lib/decimal";
-import { daysText } from "@/lib/request-link";
-import { tokenName } from "@/lib/wallet";
+import { useRevokeStanding, useStanding } from "../hooks/use-standing";
+import { useWallet } from "../hooks/use-wallet";
+import { formatAmount } from "../lib/decimal";
+import { daysText } from "../lib/request-link";
+import { tokenName } from "../lib/wallet";
 
-import { ReadersCard } from "@/components/readers-card";
+import { ReadersCard } from "../components/readers-card";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@shared/shadcn/ui/card";
+} from "../../shared/shadcn/ui/card";
 
 /** A token as a permission names it: it carries the label itself. */
 const nameOf = (p: StandingPermission) =>

@@ -1,11 +1,11 @@
-import { ActivityList } from "@/components/activity-list";
+import { ActivityList } from "../components/activity-list";
 import {
     AwaitingAcceptance,
     WaitingForYou,
-} from "@/components/pending-transfers";
-import { Panel } from "@/components/screen";
+} from "../components/pending-transfers";
+import { Panel } from "../components/screen";
 
-import { useWallet } from "@/hooks/use-wallet";
+import { useWallet } from "../hooks/use-wallet";
 
 /**
  * Everything that happened, across every token, newest first: for people

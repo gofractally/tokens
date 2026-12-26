@@ -6,10 +6,10 @@ import {
     normalizeAmount,
     notAnAmount,
     toUnits,
-} from "@/lib/decimal";
-import { ACCOUNT_PATTERN } from "@/lib/wallet";
+} from "../lib/decimal";
+import { ACCOUNT_PATTERN } from "../lib/wallet";
 
-import { Button } from "@shared/shadcn/ui/button";
+import { Button } from "../../shared/shadcn/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -17,9 +17,9 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@shared/shadcn/ui/dialog";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
+} from "../../shared/shadcn/ui/dialog";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
 
 import { MemoField, memoTooLong } from "./memo-field";
 

@@ -1,4 +1,4 @@
-import { type Fuel } from "@/lib/schemas";
+import { type Fuel } from "../lib/schemas";
 
 // WHAT AN ACCOUNT HAS TO SPEND ON RESOURCES is the billing service's to
 // say (its credit there, which the token service knows nothing of). The

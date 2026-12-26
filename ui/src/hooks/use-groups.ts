@@ -1,11 +1,11 @@
-import { thisApp } from "@/lib/host";
+import { thisApp } from "../lib/host";
 
 import { account } from "@psibase/common-lib";
 
-import { type FiguresData, figuresQuery } from "@/generated/figures.pql";
-import { groupsQuery } from "@/generated/groups.pql";
-import { figuresOf, zForm, zGroups, type Draft } from "@/lib/groups";
-import { written } from "@/lib/live";
+import { type FiguresData, figuresQuery } from "../generated/figures.pql";
+import { groupsQuery } from "../generated/groups.pql";
+import { figuresOf, zForm, zGroups, type Draft } from "../lib/groups";
+import { written } from "../lib/live";
 
 import { useLiveQuery } from "./use-live-query";
 

@@ -1,20 +1,20 @@
-import { leaveTo, rootHost } from "@/lib/host";
-import type { Custody } from "@/lib/schemas";
+import { leaveTo, rootHost } from "../lib/host";
+import type { Custody } from "../lib/schemas";
 
 import { useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "../../vendor/react-router-dom.mjs";
 
 import { siblingUrl } from "@psibase/common-lib";
 
-import { FormScreen } from "@/components/screen";
-import { TokenIcon } from "@/components/token-icon";
+import { FormScreen } from "../components/screen";
+import { TokenIcon } from "../components/token-icon";
 
-import { useCommand } from "@/hooks/use-command";
-import { useCustody } from "@/hooks/use-custody";
-import { useToken } from "@/hooks/use-tokens";
-import { useWallet } from "@/hooks/use-wallet";
-import { NO_TAG } from "@/lib/addresses";
-import { commands } from "@/lib/commands";
+import { useCommand } from "../hooks/use-command";
+import { useCustody } from "../hooks/use-custody";
+import { useToken } from "../hooks/use-tokens";
+import { useWallet } from "../hooks/use-wallet";
+import { NO_TAG } from "../lib/addresses";
+import { commands } from "../lib/commands";
 import {
     formatAmount,
     isZero,
@@ -22,21 +22,21 @@ import {
     notAnAmount,
     sumAmounts,
     toUnits,
-} from "@/lib/decimal";
+} from "../lib/decimal";
 import {
     type CustodyRequest,
     invoiceReturn,
     openedByLink,
     parseCustody,
-} from "@/lib/request-link";
-import { balanceOf, iconShownFor, tokenName, tokenOf } from "@/lib/wallet";
+} from "../lib/request-link";
+import { balanceOf, iconShownFor, tokenName, tokenOf } from "../lib/wallet";
 
-import { Avatar } from "@shared/components/avatar";
-import { useProfile } from "@shared/hooks/use-profile";
-import { Alert, AlertDescription } from "@shared/shadcn/ui/alert";
-import { Button } from "@shared/shadcn/ui/button";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
+import { Avatar } from "../../shared/components/avatar";
+import { useProfile } from "../../shared/hooks/use-profile";
+import { Alert, AlertDescription } from "../../shared/shadcn/ui/alert";
+import { Button } from "../../shared/shadcn/ui/button";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
 
 /** The network's host, which this app's host is a subdomain of. */
 

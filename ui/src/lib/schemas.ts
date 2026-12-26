@@ -1,5 +1,5 @@
 // What the plugin returns, checked before it is shown.
-import { z } from "zod";
+import { z } from "../../vendor/zod.mjs";
 
 import { tagOf } from "./addresses";
 import { iconOf } from "./host";

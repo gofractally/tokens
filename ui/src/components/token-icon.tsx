@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { iconAddress } from "@/lib/host";
-import { tokenInitial } from "@/lib/wallet";
+import { iconAddress } from "../lib/host";
+import { tokenInitial } from "../lib/wallet";
 
-import { cn } from "@shared/lib/utils";
+import { cn } from "../../shared/lib/utils";
 
 interface Props {
     tokenId: number;

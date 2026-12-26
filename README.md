@@ -1,26 +1,32 @@
-# Tokens UI tests for PsiDE
+# Tokens
 
-Run 252 cases in 16 suites against the Tokens UI source in this checkout. The tests use local fixtures and simulated plugin responses. No chain, account, key, package installation or separate example download is required.
+The token ledger, live client plugin, terminal view and Home app for Psibase. The primary account is **@tokens**. Its HTTP query service is **@tokens+1**. The **@terms** service lets an issuer without its own service offer a terms page.
 
-The contract account is **@tokens**. The UI snapshot still uses the label **Wallet** in Home.
+## Build and test in PsiDE
 
-## Run the suite
+1. Use a PsiDE kit with the **network-v1** compiler and the SDK in [pside.lock](pside.lock). On Mac, choose **Open from GitHub**, enter **gofractally/tokens** and select **Clone with Git**. A previous UI-only checkout needs a fresh clone or an update.
+2. Choose **Tests** from the editor. Under **Workspace**, check that this project says **Working files**. Choose **Run all** to compile the ledger and run 110 Rust tests alongside 252 UI and approval checks. **Discover** lists the cases. The stress test simulates 80,000 blocks and can take longer than the other tests combined.
+3. Choose **Build** to compile the services, modern client plugin, CLI and web entries. This is a large Rust build. Allow several minutes. The source and SDK are sufficient to build and run these suites offline after cloning.
+4. In the Mac app, use **Run in Home** with your private development chain. Review the package replacement, select the confirmation and choose **Build & upgrade in Home**. The desktop host verifies a clean rebuild before updating the system package and its listing. On Home, open **Tokens**.
 
-1. In a PsiDE edition with the **Tests** view, choose **Open from GitHub**. Enter **gofractally/tokens** and leave the branch blank for the default branch.
-2. Choose **Clone with Git** in the Mac app or **Open repository** in the browser. You can also clone the repository separately and use **Open folder**.
-3. In the editor, choose **Tests** and select the current project under **Workspace**. The source label should read **Working files**. Choose **Run all** for the whole suite or **Discover** to select a suite or case.
-4. Edit a source file or test and rerun it. **History** shows earlier results. **Export** saves the current report as JSON.
+This package controls the token ledger used by other apps. Use a disposable development chain and test balances. A contract edit can affect the whole chain. The desktop upgrade only targets the private TestUsers node. A public network upgrade requires the operator's normal system package review and authority.
 
-Use **Tests** directly. The test compiler supplies module mappings and fixtures that the normal app build does not use. This repository is a UI test workspace. The complete service, production plugin and deployment configuration live in [Psibase’s Tokens package](https://github.com/gofractally/psibase/tree/dcea9c728f779e3fd1c2b515b4c639d3470f5dba/packages/user/Tokens).
+## Project layout
 
-## Coverage
+| Location | Role |
+|---|---|
+| [pside.json](pside.json) and [network.json](network.json) | Source graph and platform package identity |
+| [rust/tokens-core](rust/tokens-core/src) | Ledger rules, events, names and in-memory model |
+| [rust/tokens](rust/tokens/src) and [rust/tokens-service](rust/tokens-service/src) | Contract tables, actions, history and Wasm entry |
+| [rust/r-tokens](rust/r-tokens/src) | HTTP and live queries |
+| [rust/terms](rust/terms/src) and [rust/tokens-terms](rust/tokens-terms/src) | Shared terms service and issuer pages |
+| [rust/tokens-client-api](rust/tokens-client-api) and [rust/tokens-client-plugin](rust/tokens-client-plugin/src) | Client schema, live state, approvals, permissions, reads and commands |
+| [rust/tokens-cli-view](rust/tokens-cli-view/src) | Terminal view |
+| [ui](ui), [site](site) and [appstore](appstore) | Home app, approval page, assets and listing |
+| [tests](tests) | In-editor Rust and web tests, with fixtures |
+| [native](native/README.md) | Extra Cargo and psitest integration suites with pinned platform dependencies |
+| [legacy](legacy/README.md) | Older WIT component and its separate Cargo Component build |
 
-The suites cover approval screens and clocks, amount precision, transfers and history, terms, links, address tags, balance groups and token names. The balance group tests expand the entries in `client-plugin/tests/view-cases.json` individually. The live query tests compare request and response bytes with recorded fixtures. Running these tests neither signs transactions nor validates a deployed network.
+PsiDE builds the modern client plugin from this checkout. The network installer preserves the SDK's pinned compatibility component at /plugin.wasm for older callers. Use the [compatibility build guide](legacy/README.md) for changes to that separate component. No precompiled service, client plugin or test module is committed to this repository.
 
-## How it works
-
-- [tests/pside.json](tests/pside.json) names the [entry point](tests/web.ts), local dependencies, query schema and fixture bindings. PsiDE generates the query readers from `ui/src/queries` in memory.
-- [tests/approve](tests/approve) supplies the simulated session, clock and document. PsiDE wraps the original `ui/src/approve/main.ts` entry so every test mounts a new page.
-- [tests/host.ts](tests/host.ts) supplies controlled plugin responses. Rendering uses the SDK’s React and the included React DOM static renderer.
-
-[Source provenance and licenses](SOURCES.md)
+See [source notes](SOURCES.md) for maintenance and [the ledger reference](https://github.com/gofractally/psibase/blob/dcea9c728f779e3fd1c2b515b4c639d3470f5dba/packages/user/Tokens/README.md) for the original service design.

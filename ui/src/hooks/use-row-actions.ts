@@ -1,13 +1,13 @@
-import type { Draft, Form, GroupRow, RowAction } from "@/lib/groups";
+import type { Draft, Form, GroupRow, RowAction } from "../lib/groups";
 
 import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../../vendor/react-router-dom.mjs";
 
-import { commands, give } from "@/lib/commands";
-import { zReceipt } from "@/lib/groups";
-import { FROM_WALLET } from "@/lib/request-link";
+import { commands, give } from "../lib/commands";
+import { zReceipt } from "../lib/groups";
+import { FROM_WALLET } from "../lib/request-link";
 
-import { toast } from "@shared/shadcn/ui/sonner";
+import { toast } from "../../shared/shadcn/ui/sonner";
 
 import { useAccountChanged } from "./use-command";
 import { askForm, linkTo } from "./use-groups";

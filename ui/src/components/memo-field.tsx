@@ -1,8 +1,8 @@
-import { MAX_MEMO_BYTES, byteLength } from "@/lib/decimal";
+import { MAX_MEMO_BYTES, byteLength } from "../lib/decimal";
 
-import { cn } from "@shared/lib/utils";
-import { Input } from "@shared/shadcn/ui/input";
-import { Label } from "@shared/shadcn/ui/label";
+import { cn } from "../../shared/lib/utils";
+import { Input } from "../../shared/shadcn/ui/input";
+import { Label } from "../../shared/shadcn/ui/label";
 
 interface Props {
     id: string;

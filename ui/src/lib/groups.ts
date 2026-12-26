@@ -7,7 +7,7 @@
 // here computes a word or an amount.
 import { type Fuel, type TokenInfo, zIcon, zTag } from "./schemas";
 
-import { z } from "zod";
+import { z } from "../../vendor/zod.mjs";
 
 /** A token as the client plugin writes one (its members in snake case). */
 export const zPluginToken = z

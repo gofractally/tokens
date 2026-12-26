@@ -1,10 +1,10 @@
-import { thisApp } from "@/lib/host";
-import { useMutation } from "@tanstack/react-query";
+import { thisApp } from "../lib/host";
+import { useMutation } from "../../vendor/tanstack--react-query.mjs";
 
 import { account } from "@psibase/common-lib";
 
-import { readersQuery } from "@/generated/readers.pql";
-import { readersOf } from "@/lib/readers";
+import { readersQuery } from "../generated/readers.pql";
+import { readersOf } from "../lib/readers";
 
 import { useLiveQuery } from "./use-live-query";
 

@@ -1,24 +1,24 @@
 import { useEffect, useState } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter } from "../vendor/react-router-dom.mjs";
 
 import { dock } from "@psibase/common-lib";
 
-import { AddressesPage } from "@/pages/addresses";
-import { DepositPage, WithdrawPage } from "@/pages/custody";
-import { History } from "@/pages/history";
-import { Home } from "@/pages/home";
-import { InvoicePage } from "@/pages/invoice";
-import { Issuer } from "@/pages/issuer";
-import { PermissionRequestPage } from "@/pages/permission-request";
-import { Receive } from "@/pages/receive";
-import { Request } from "@/pages/request";
-import { Send } from "@/pages/send";
-import { SettingsPage } from "@/pages/settings";
-import { TokenPage } from "@/pages/token";
+import { AddressesPage } from "./pages/addresses";
+import { DepositPage, WithdrawPage } from "./pages/custody";
+import { History } from "./pages/history";
+import { Home } from "./pages/home";
+import { InvoicePage } from "./pages/invoice";
+import { Issuer } from "./pages/issuer";
+import { PermissionRequestPage } from "./pages/permission-request";
+import { Receive } from "./pages/receive";
+import { Request } from "./pages/request";
+import { Send } from "./pages/send";
+import { SettingsPage } from "./pages/settings";
+import { TokenPage } from "./pages/token";
 
-import { Layout } from "@/components/layout";
+import { Layout } from "./components/layout";
 
-import { leavingOnViewChange } from "@/lib/quiet";
+import { leavingOnViewChange } from "./lib/quiet";
 
 /**
  * The approval page is a document of its own, /approve.html (see that

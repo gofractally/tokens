@@ -1,0 +1,64 @@
+{
+  "name": "Tokens",
+  "version": "0.29.0",
+  "scope": "network",
+  "description": "Tokens: balances, transfers and token policies, with live views",
+  "depends": [
+    {
+      "name": "Accounts",
+      "version": "0.29.0"
+    },
+    {
+      "name": "Host",
+      "version": "0.29.0"
+    },
+    {
+      "name": "HttpServer",
+      "version": "0.29.0"
+    },
+    {
+      "name": "Ipfs",
+      "version": "0.29.0"
+    },
+    {
+      "name": "Merkle",
+      "version": "0.29.0"
+    },
+    {
+      "name": "Permissions",
+      "version": "0.29.0"
+    },
+    {
+      "name": "Sites",
+      "version": "0.29.0"
+    },
+    {
+      "name": "Transact",
+      "version": "0.29.0"
+    }
+  ],
+  "accounts": [
+    "tokens",
+    "terms",
+    "tokens+1"
+  ],
+  "services": [
+    "tokens",
+    "terms",
+    "tokens+1"
+  ],
+  "exports": [
+    {
+      "name": "tokens",
+      "service": "tokens"
+    },
+    {
+      "name": "terms",
+      "service": "terms"
+    },
+    {
+      "name": "r-tokens",
+      "service": "tokens+1"
+    }
+  ]
+}

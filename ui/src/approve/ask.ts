@@ -1,4 +1,4 @@
-import { accountNamePattern } from "../../../../../shared-ui/lib/account-form.ts";
+import { accountNamePattern } from "../../shared/lib/account-form.ts";
 // What the wallet's approval page shows of a request another app made of
 // the wallet, and how it words it. Pure: no page, no plugin. The page
 // (main.ts) reads a request from the wallet's client plugin by its id and

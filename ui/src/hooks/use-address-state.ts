@@ -1,6 +1,6 @@
-import { addressAtQuery } from "@/generated/addressAt.pql";
-import { type AddressArg } from "@/lib/commands";
-import { zAddressState } from "@/lib/schemas";
+import { addressAtQuery } from "../generated/addressAt.pql";
+import { type AddressArg } from "../lib/commands";
+import { zAddressState } from "../lib/schemas";
 
 import { useLiveQuery } from "./use-live-query";
 

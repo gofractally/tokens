@@ -1,10 +1,10 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "../../vendor/react-router-dom.mjs";
 
-import { FormScreen } from "@/components/screen";
+import { FormScreen } from "../components/screen";
 
-import { useWallet } from "@/hooks/use-wallet";
+import { useWallet } from "../hooks/use-wallet";
 
-import { CopyButton } from "@shared/components/copy-button";
+import { CopyButton } from "../../shared/components/copy-button";
 
 /**
  * Being sent tokens takes nothing but the account's name: this shows it,

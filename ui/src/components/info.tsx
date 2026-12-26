@@ -1,14 +1,14 @@
-import { Info as InfoIcon } from "lucide-react";
+import { Info as InfoIcon } from "../../vendor/lucide-react.mjs";
 import type { ReactNode } from "react";
 
-import { tokenName } from "@/lib/wallet";
+import { tokenName } from "../lib/wallet";
 
-import { cn } from "@shared/lib/utils";
+import { cn } from "../../shared/lib/utils";
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "@shared/shadcn/ui/popover";
+} from "../../shared/shadcn/ui/popover";
 
 /**
  * THE (i): a small button beside a word that opens a short explanation.

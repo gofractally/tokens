@@ -1,40 +1,40 @@
-import type { Draft, GroupRow } from "@/lib/groups";
+import type { Draft, GroupRow } from "../lib/groups";
 
-import { Info } from "lucide-react";
+import { Info } from "../../vendor/lucide-react.mjs";
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "../../vendor/react-router-dom.mjs";
 
-import { AcceptToken, IssuerTerms } from "@/components/accept-token";
-import { Actions } from "@/components/actions";
-import { ActivityList } from "@/components/activity-list";
-import { AddressHistory } from "@/components/address-history";
-import { AmountDialog } from "@/components/amount-dialog";
+import { AcceptToken, IssuerTerms } from "../components/accept-token";
+import { Actions } from "../components/actions";
+import { ActivityList } from "../components/activity-list";
+import { AddressHistory } from "../components/address-history";
+import { AmountDialog } from "../components/amount-dialog";
 import {
     BalanceGroups,
     GroupNotes,
     GroupTitle,
-} from "@/components/balance-groups";
-import { AlwaysAcceptOffer } from "@/components/pending-transfers";
-import { AcceptAll } from "@/components/accept-all";
-import { RowActionDialog } from "@/components/row-action-dialog";
-import { TokenHeading } from "@/components/own-name";
-import { Back, Panel } from "@/components/screen";
-import { SetUpEscrow } from "@/components/set-up-escrow";
-import { TokenFacts } from "@/components/token-facts";
-import { TokenIcon } from "@/components/token-icon";
+} from "../components/balance-groups";
+import { AlwaysAcceptOffer } from "../components/pending-transfers";
+import { AcceptAll } from "../components/accept-all";
+import { RowActionDialog } from "../components/row-action-dialog";
+import { TokenHeading } from "../components/own-name";
+import { Back, Panel } from "../components/screen";
+import { SetUpEscrow } from "../components/set-up-escrow";
+import { TokenFacts } from "../components/token-facts";
+import { TokenIcon } from "../components/token-icon";
 
-import { useAcceptance } from "@/hooks/use-acceptance";
-import { useCommand } from "@/hooks/use-command";
-import { useGroups } from "@/hooks/use-groups";
-import { rememberKept } from "@/hooks/use-issuer-kept";
-import { useRowActions } from "@/hooks/use-row-actions";
-import { useFoundToken, useToken } from "@/hooks/use-tokens";
-import { useWallet } from "@/hooks/use-wallet";
-import { type AddressArg, commands } from "@/lib/commands";
-import { isZero } from "@/lib/decimal";
-import { rowsOf } from "@/lib/groups";
-import { balancesKeptByIssuer, cancellation } from "@/lib/issuer";
-import { type TokenInfo } from "@/lib/schemas";
+import { useAcceptance } from "../hooks/use-acceptance";
+import { useCommand } from "../hooks/use-command";
+import { useGroups } from "../hooks/use-groups";
+import { rememberKept } from "../hooks/use-issuer-kept";
+import { useRowActions } from "../hooks/use-row-actions";
+import { useFoundToken, useToken } from "../hooks/use-tokens";
+import { useWallet } from "../hooks/use-wallet";
+import { type AddressArg, commands } from "../lib/commands";
+import { isZero } from "../lib/decimal";
+import { rowsOf } from "../lib/groups";
+import { balancesKeptByIssuer, cancellation } from "../lib/issuer";
+import { type TokenInfo } from "../lib/schemas";
 import {
     acceptedIn,
     iconShownFor,
@@ -43,12 +43,12 @@ import {
     tokenCalled,
     tokenName,
     tokenOf,
-} from "@/lib/wallet";
+} from "../lib/wallet";
 
-import { Button } from "@shared/shadcn/ui/button";
-import { Label } from "@shared/shadcn/ui/label";
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
-import { Switch } from "@shared/shadcn/ui/switch";
+import { Button } from "../../shared/shadcn/ui/button";
+import { Label } from "../../shared/shadcn/ui/label";
+import { Skeleton } from "../../shared/shadcn/ui/skeleton";
+import { Switch } from "../../shared/shadcn/ui/switch";
 
 const NoSuchToken = ({
     failed,

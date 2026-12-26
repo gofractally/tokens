@@ -1,7 +1,7 @@
-import type { Balance, Wallet } from "@/lib/schemas";
+import type { Balance, Wallet } from "../lib/schemas";
 
-import { formatAmount } from "@/lib/decimal";
-import { listedBalances, tokenName, tokenOf } from "@/lib/wallet";
+import { formatAmount } from "../lib/decimal";
+import { listedBalances, tokenName, tokenOf } from "../lib/wallet";
 
 import {
     Select,
@@ -9,7 +9,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@shared/shadcn/ui/select";
+} from "../../shared/shadcn/ui/select";
 
 import { TokenIcon } from "./token-icon";
 

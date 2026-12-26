@@ -1,16 +1,16 @@
 import { useMemo } from "react";
 
-import { type WalletData, walletQuery } from "@/generated/wallet.pql";
-import { zPluginToken } from "@/lib/groups";
-import { written } from "@/lib/live";
+import { type WalletData, walletQuery } from "../generated/wallet.pql";
+import { zPluginToken } from "../lib/groups";
+import { written } from "../lib/live";
 import {
     type TokenInfo,
     type Wallet,
     zBalance,
     zHeld,
     zPendingTransfer,
-} from "@/lib/schemas";
-import { noteWalletTokens } from "@/lib/wallet";
+} from "../lib/schemas";
+import { noteWalletTokens } from "../lib/wallet";
 
 import { useLiveQuery } from "./use-live-query";
 

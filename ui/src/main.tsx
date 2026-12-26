@@ -1,14 +1,14 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import dayjs from "dayjs";
-import localizedFormat from "dayjs/plugin/localizedFormat";
+import { QueryClientProvider } from "../vendor/tanstack--react-query.mjs";
+import dayjs from "../vendor/dayjs.mjs";
+import localizedFormat from "../vendor/dayjs--plugin--localizedFormat.mjs";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "react-router-dom";
+import { RouterProvider } from "../vendor/react-router-dom.mjs";
 
-import { ThemeProvider } from "@shared/components/theme-provider";
-import { queryClient } from "@shared/lib/query-client";
-import { Toaster } from "@shared/shadcn/ui/sonner";
-import "@shared/styles/globals.css";
+import { ThemeProvider } from "../shared/components/theme-provider";
+import { queryClient } from "../shared/lib/query-client";
+import { Toaster } from "../shared/shadcn/ui/sonner";
+import "../shared/styles/globals.css";
 
 import { router } from "./router";
 import "./wallet.css";

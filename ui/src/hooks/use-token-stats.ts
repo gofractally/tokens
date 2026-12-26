@@ -1,6 +1,6 @@
-import { tokenStatsQuery } from "@/generated/tokenStats.pql";
-import { written } from "@/lib/live";
-import { zTokenStats } from "@/lib/stats";
+import { tokenStatsQuery } from "../generated/tokenStats.pql";
+import { written } from "../lib/live";
+import { zTokenStats } from "../lib/stats";
 
 import { useLiveQuery } from "./use-live-query";
 

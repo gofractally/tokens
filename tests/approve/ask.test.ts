@@ -1,7 +1,7 @@
 import { suite } from "../spec";
 const { describe, expect, it } = suite("approve/ask");
 
-import { nameToNumber } from "../../../../../../external/psio/js/src/compress-name";
+import { nameToNumber } from "../psio/compress-name";
 
 import {
     type Asking,

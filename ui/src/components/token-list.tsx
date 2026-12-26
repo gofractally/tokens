@@ -1,22 +1,22 @@
-import type { Wallet } from "@/lib/schemas";
-import type { ListedToken, TokenGroup, TokenList as List } from "@/lib/token-list";
+import type { Wallet } from "../lib/schemas";
+import type { ListedToken, TokenGroup, TokenList as List } from "../lib/token-list";
 
-import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Search } from "../../vendor/lucide-react.mjs";
 import { type PointerEvent, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../vendor/react-router-dom.mjs";
 
-import { Said } from "@/components/balance-groups";
-import { TokenName } from "@/components/info";
-import { TokenIcon } from "@/components/token-icon";
+import { Said } from "./balance-groups";
+import { TokenName } from "./info";
+import { TokenIcon } from "./token-icon";
 
-import { useArrange, useTokenList } from "@/hooks/use-token-list";
-import { formatAmount } from "@/lib/decimal";
-import { draggedTo, moveOf, tokensOf } from "@/lib/token-list";
-import { iconShownFor, tokenName } from "@/lib/wallet";
+import { useArrange, useTokenList } from "../hooks/use-token-list";
+import { formatAmount } from "../lib/decimal";
+import { draggedTo, moveOf, tokensOf } from "../lib/token-list";
+import { iconShownFor, tokenName } from "../lib/wallet";
 
-import { cn } from "@shared/lib/utils";
-import { Skeleton } from "@shared/shadcn/ui/skeleton";
-import { toast } from "@shared/shadcn/ui/sonner";
+import { cn } from "../../shared/lib/utils";
+import { Skeleton } from "../../shared/shadcn/ui/skeleton";
+import { toast } from "../../shared/shadcn/ui/sonner";
 
 /**
  * A token of the user's as the list shows it: the wallet's client

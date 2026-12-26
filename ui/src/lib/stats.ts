@@ -1,7 +1,7 @@
 // A TOKEN'S PUBLIC TOTALS (gofractally/psibase#2470), as the wallet's
 // plugin answers them and as a page says them. The plugin writes the
 // amounts with the token's decimal places; this file only words them.
-import { z } from "zod";
+import { z } from "../../vendor/zod.mjs";
 
 import { formatAmount } from "./decimal";
 

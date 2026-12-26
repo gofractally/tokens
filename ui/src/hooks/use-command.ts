@@ -1,12 +1,12 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "../../vendor/tanstack--react-query.mjs";
 import { useCallback } from "react";
 
-import { type Command, give, isAccountChanged } from "@/lib/commands";
+import { type Command, give, isAccountChanged } from "../lib/commands";
 
 import { needsUser } from "@psibase/common-lib";
 
-import { type MutationOptions } from "@shared/hooks/plugin-function";
-import { toast } from "@shared/shadcn/ui/sonner";
+import { type MutationOptions } from "../../shared/hooks/plugin-function";
+import { toast } from "../../shared/shadcn/ui/sonner";
 
 import { useWallet } from "./use-wallet";
 
