@@ -6,7 +6,7 @@ use psibase_client_plugin::rt::testing as client;
 use psibase_client_plugin::term::{Frame, Key};
 use psibase_client_plugin::{Connection, Edge, Page, PageInfo};
 use tokens_cli_view::__dispatcher as view;
-use tokens_client_api::{self as api, api::args};
+use local_tokens_client_api::{self as api, api::args};
 
 const PLUGIN: &str = "tokens";
 

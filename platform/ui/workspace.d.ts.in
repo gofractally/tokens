@@ -1,0 +1,33 @@
+// The PsiDE checkout references local modules. This workspace resolves them via Vite and Yarn PnP.
+declare module "*/common/cid" { export * from "@psibase/common-lib/cid"; }
+declare module "*/common/quiet-field" { export * from "@psibase/common-lib/quiet-field"; }
+declare module "*/shared/components/account-menu" { export * from "@shared/components/account-menu"; }
+declare module "*/shared/components/avatar" { export * from "@shared/components/avatar"; }
+declare module "*/shared/components/copy-button" { export * from "@shared/components/copy-button"; }
+declare module "*/shared/components/network-logo" { export * from "@shared/components/network-logo"; }
+declare module "*/shared/hooks/plugin-function" { export * from "@shared/hooks/plugin-function"; }
+declare module "*/shared/hooks/use-connect-account" { export * from "@shared/hooks/use-connect-account"; }
+declare module "*/shared/hooks/use-current-user" { export * from "@shared/hooks/use-current-user"; }
+declare module "*/shared/hooks/use-profile" { export * from "@shared/hooks/use-profile"; }
+declare module "*/shared/lib/account-codec" { export * from "@shared/lib/account-codec"; }
+declare module "*/shared/lib/account-form.ts" { export * from "@shared/lib/account-form.ts"; }
+declare module "*/shared/lib/schemas/account" { export * from "@shared/lib/schemas/account"; }
+declare module "*/shared/lib/utils" { export * from "@shared/lib/utils"; }
+declare module "*/shared/shadcn/ui/alert" { export * from "@shared/shadcn/ui/alert"; }
+declare module "*/shared/shadcn/ui/alert-dialog" { export * from "@shared/shadcn/ui/alert-dialog"; }
+declare module "*/shared/shadcn/ui/button" { export * from "@shared/shadcn/ui/button"; }
+declare module "*/shared/shadcn/ui/card" { export * from "@shared/shadcn/ui/card"; }
+declare module "*/shared/shadcn/ui/checkbox" { export * from "@shared/shadcn/ui/checkbox"; }
+declare module "*/shared/shadcn/ui/dialog" { export * from "@shared/shadcn/ui/dialog"; }
+declare module "*/shared/shadcn/ui/input" { export * from "@shared/shadcn/ui/input"; }
+declare module "*/shared/shadcn/ui/label" { export * from "@shared/shadcn/ui/label"; }
+declare module "*/shared/shadcn/ui/popover" { export * from "@shared/shadcn/ui/popover"; }
+declare module "*/shared/shadcn/ui/select" { export * from "@shared/shadcn/ui/select"; }
+declare module "*/shared/shadcn/ui/skeleton" { export * from "@shared/shadcn/ui/skeleton"; }
+declare module "*/shared/shadcn/ui/sonner" { export * from "@shared/shadcn/ui/sonner"; }
+declare module "*/shared/shadcn/ui/switch" { export * from "@shared/shadcn/ui/switch"; }
+declare module "*/vendor/dayjs.mjs" { export { default } from "dayjs"; }
+declare module "*/vendor/lucide-react.mjs" { export * from "lucide-react"; }
+declare module "*/vendor/react-router-dom.mjs" { export * from "react-router-dom"; }
+declare module "*/vendor/tanstack--react-query.mjs" { export * from "@tanstack/react-query"; }
+declare module "*/vendor/zod.mjs" { export * from "zod"; }

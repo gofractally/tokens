@@ -30,3 +30,13 @@ This package controls the token ledger used by other apps. Use a disposable deve
 PsiDE builds the modern client plugin from this checkout. The network installer preserves the SDK's pinned compatibility component at /plugin.wasm for older callers. Use the [compatibility build guide](legacy/README.md) for changes to that separate component. No precompiled service, client plugin or test module is committed to this repository.
 
 See [source notes](SOURCES.md) for maintenance and [the ledger reference](https://github.com/gofractally/psibase/blob/dcea9c728f779e3fd1c2b515b4c639d3470f5dba/packages/user/Tokens/README.md) for the original service design.
+
+## Psibase workspace
+
+This repository also supplies `packages/user/Tokens` in Psibase. That package pins this checkout at `app/` and links the original workspace paths to their sources here. Commit app changes here first, then advance the Psibase pin.
+
+[Workspace documentation](platform/README.md) uses paths relative to the Psibase package. Run workspace builds there with its Cargo, Yarn and PSIO dependencies. For the UI, prepare the page queries as part of the workspace build and run `yarn build` and `yarn test` in `packages/user/Tokens/ui`. Files under `platform/` cover workspace adapters, tests and assets. TypeScript files specific to that environment use `.ts.in` or `.tsx.in` so PsiDE checks the standalone project separately. The workspace links expose their original TypeScript extensions.
+
+The approval page and its account privacy rules are shared. The PsiDE tests and the workspace Vitest suite exercise them through different host adapters. Keep both suites passing when changing user switching or request display.
+
+Yarn resolves the portable UI imports through the Vite aliases in the workspace. `platform/ui/workspace.d.ts.in` describes those imports for TypeScript. Add a matching declaration for new shared UI imports. The workspace compiles the terms assets by relative path while PsiDE embeds them in Rust. Keep the terms code and text synchronized as described in [SOURCES.md](SOURCES.md).
