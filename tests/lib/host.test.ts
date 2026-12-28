@@ -1,11 +1,17 @@
 import { suite } from "../spec";
 const { describe, expect, it } = suite("lib/host");
 
-import { appCalled, appLink, bridgeSendLink, elsewhere, isHere, rootHost, thisApp } from "../../ui/src/lib/host";
+import { appCalled, appLink, bridgeSendLink, elsewhere, isHere, isInlineDocument, rootHost, thisApp } from "../../ui/src/lib/host";
 
 const HERE = "https://tokens.open.localhost:8851/send";
 
 describe("where the wallet's page runs", () => {
+    it("the inline document skips routing and real approval links keep it", () => {
+        expect(isInlineDocument(new URL("about:srcdoc"))).toBe(true);
+        expect(isInlineDocument(new URL(HERE))).toBe(false);
+        expect(isInlineDocument(new URL("/approve?next=about:srcdoc", HERE))).toBe(false);
+        expect(isInlineDocument(new URL("about:blank"))).toBe(false);
+    });
     it("knows its app and its network from its host", () => {
         expect(thisApp("tokens.open.localhost")).toBe("tokens");
         expect(rootHost("tokens.open.localhost:8851")).toBe("open.localhost:8851");

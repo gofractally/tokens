@@ -1,0 +1,13 @@
+[package]
+name = "tokens-service"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+psio = "*"
+tokens = { path = "../tokens" }

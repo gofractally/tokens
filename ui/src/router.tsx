@@ -18,6 +18,7 @@ import { TokenPage } from "./pages/token";
 
 import { Layout } from "./components/layout";
 
+import { isInlineDocument } from "./lib/host";
 import { leavingOnViewChange } from "./lib/quiet";
 
 /**
@@ -41,7 +42,7 @@ const ToApproval = () => {
 
 // Every page but that one is inside the layout, which shows the sign-in
 // prompt, and nothing else, to a visitor who is not signed in.
-export const router = createBrowserRouter([
+export const router = isInlineDocument(window.location) ? null : createBrowserRouter([
     { path: "/approve", element: <ToApproval /> },
     {
         path: "/",
@@ -71,4 +72,4 @@ export const router = createBrowserRouter([
 
 // AS THE VIEW CHANGES the field the person was in is left: a list a browser drew over it (its saved accounts, over
 // Send's "To") goes with the focus, and the view that is left takes the field out of the page.
-router.subscribe(leavingOnViewChange());
+if (router) router.subscribe(leavingOnViewChange());

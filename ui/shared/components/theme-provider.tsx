@@ -26,9 +26,16 @@ export function ThemeProvider({
     storageKey = "vite-ui-theme",
     ...props
 }: ThemeProviderProps) {
-    const [theme, setTheme] = useState<Theme>(
-        () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
-    );
+    const [theme, setTheme] = useState<Theme>(() => {
+        // PsiDE previews and privacy settings may deny origin storage.
+        try {
+            const saved = localStorage.getItem(storageKey);
+            if (saved === "dark" || saved === "light" || saved === "system") return saved;
+        } catch {
+            // The selected theme still works for this page.
+        }
+        return defaultTheme;
+    });
 
     useEffect(() => {
         const root = window.document.documentElement;
@@ -52,8 +59,12 @@ export function ThemeProvider({
     const value = {
         theme,
         setTheme: (theme: Theme) => {
-            localStorage.setItem(storageKey, theme);
             setTheme(theme);
+            try {
+                localStorage.setItem(storageKey, theme);
+            } catch {
+                // Storage access and free space can change while the page is open.
+            }
         },
     };
 

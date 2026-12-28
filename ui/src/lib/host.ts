@@ -15,6 +15,10 @@
 // also read by tests that have none.)
 import { cidText } from "../../common/cid";
 
+/** An inline document has no application URL, history, or Home sign-in. */
+export const isInlineDocument = (location: Pick<Location, "protocol" | "pathname">): boolean =>
+    location.protocol === "about:" && location.pathname === "srcdoc";
+
 /** The account of the app this page is of: the first label of its host. */
 export const thisApp = (host: string = window.location.hostname) =>
     host.split(".")[0];

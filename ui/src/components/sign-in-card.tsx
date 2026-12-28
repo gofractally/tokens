@@ -17,7 +17,7 @@ import {
  * app's, and its bar has the one "Sign in". So the card there has no button of its own and says where to sign in.
  * At the wallet's own address it keeps its "Log in".
  */
-export const SignInCard = ({ inDock = false }: { inDock?: boolean }) => {
+export const SignInCard = ({ inDock = false, needsHome = false }: { inDock?: boolean; needsHome?: boolean }) => {
     const { mutate: login, isPending } = useConnectAccount();
 
     return (
@@ -31,10 +31,10 @@ export const SignInCard = ({ inDock = false }: { inDock?: boolean }) => {
                     Hold, send and receive tokens, and create your own.
                 </CardDescription>
                 <CardDescription data-testid="sign-in-how">
-                    {inDock ? "Sign in at the top right of this page to continue." : "Log in to continue"}
+                    {needsHome ? "Open Tokens in Home and sign in to continue." : inDock ? "Sign in at the top right of this page to continue." : "Log in to continue"}
                 </CardDescription>
             </CardHeader>
-            {!inDock && (
+            {!inDock && !needsHome && (
                 <CardFooter className="flex justify-end">
                     <Button disabled={isPending} onClick={() => login()}>
                         Log in

@@ -5,7 +5,7 @@ The token ledger, live client plugin, terminal view and Home app for Psibase. Th
 ## Build and test in PsiDE
 
 1. Use a PsiDE kit with the **network-v1** compiler and the SDK in [pside.lock](pside.lock). On Mac, choose **Open from GitHub**, enter **gofractally/tokens** and select **Clone with Git**. A previous UI-only checkout needs a fresh clone or an update.
-2. Choose **Tests** from the editor. Under **Workspace**, check that this project says **Working files**. Choose **Run all** to compile the ledger and run 110 Rust tests alongside 252 UI and approval checks. **Discover** lists the cases. The stress test simulates 80,000 blocks and can take longer than the other tests combined.
+2. Choose **Tests** → **Run all** or run `psidk test .` to compile the ledger and run 110 Rust tests alongside 252 UI and approval checks. Use `psidk test . --list` for the case names. The stress test simulates 80,000 blocks and can take longer than the other tests combined.
 3. Choose **Build** to compile the services, modern client plugin, CLI and web entries. This is a large Rust build. Allow several minutes. The source and SDK are sufficient to build and run these suites offline after cloning.
 4. In the Mac app, use **Run in Home** with your private development chain. Review the package replacement, select the confirmation and choose **Build & upgrade in Home**. The desktop host verifies a clean rebuild before updating the system package and its listing. On Home, open **Tokens**.
 
@@ -15,7 +15,7 @@ This package controls the token ledger used by other apps. Use a disposable deve
 
 | Location | Role |
 |---|---|
-| [pside.json](pside.json) and [network.json](network.json) | Source graph and platform package identity |
+| [app.toml](app.toml) and [network.json](network.json) | Source graph and platform package identity |
 | [rust/tokens-core](rust/tokens-core/src) | Ledger rules, events, names and in-memory model |
 | [rust/tokens](rust/tokens/src) and [rust/tokens-service](rust/tokens-service/src) | Contract tables, actions, history and Wasm entry |
 | [rust/r-tokens](rust/r-tokens/src) | HTTP and live queries |

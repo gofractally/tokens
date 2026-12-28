@@ -10,6 +10,7 @@ import { queryClient } from "../shared/lib/query-client";
 import { Toaster } from "../shared/shadcn/ui/sonner";
 import "../shared/styles/globals.css";
 
+import { SignInCard } from "./components/sign-in-card";
 import { router } from "./router";
 import "./wallet.css";
 
@@ -19,7 +20,7 @@ createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
             <QueryClientProvider client={queryClient}>
-                <RouterProvider router={router} />
+                {router ? <RouterProvider router={router} /> : <SignInCard needsHome />}
                 <Toaster />
             </QueryClientProvider>
         </ThemeProvider>

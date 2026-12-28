@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "interfaces": {
+    "merkle": {
+      "sha256": "cf0a43637c67ce7b26b2131ba24a88b7adb3bd1d123015e5b28a46968513d89a",
+      "methods": [
+        "emit"
+      ]
+    }
+  },
+  "libraries": {}
+}

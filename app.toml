@@ -1,0 +1,27 @@
+account = "tokens"
+
+[service]
+source = "rust/tokens-service"
+
+[query]
+source = "rust/r-tokens"
+
+[plugin]
+source = "rust/tokens-client-plugin"
+
+[cli]
+source = "rust/tokens-cli-view"
+
+[pages]
+source = "site"
+entry = "ui/src/main.tsx"
+single-page = true
+
+[pages.policy]
+img-src = "'self' data: branding.{{root}}"
+connect-src = "'self' profiles.{{root}} tokens.{{root}}"
+
+[dependencies]
+"profiles" = "With permission, show an account's display name and picture."
+"terms" = "Show token terms from issuers that use the shared terms page."
+"merkle" = "Record a proof when a transfer requests one."

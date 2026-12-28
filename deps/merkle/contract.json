@@ -1,0 +1,983 @@
+{
+  "service": "merkle",
+  "types": {
+    "package": {
+      "name": "",
+      "version": "",
+      "attributes": []
+    },
+    "interfaces": [],
+    "worlds": [],
+    "uses": [],
+    "types": [
+      {
+        "name": "@0",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "length",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": [
+                {
+                  "name": "tuple",
+                  "value": "named"
+                }
+              ]
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@1",
+        "type": {
+          "value": {
+            "Int": {
+              "bits": 32,
+              "isSigned": false
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@2",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [],
+              "attributes": [
+                {
+                  "name": "tuple",
+                  "value": "named"
+                }
+              ]
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@3",
+        "type": {
+          "value": {
+            "Option": {
+              "type": {
+                "value": {
+                  "Type": {
+                    "type": "@4"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@4",
+        "type": {
+          "value": {
+            "Custom": {
+              "type": {
+                "value": {
+                  "Array": {
+                    "type": {
+                      "value": {
+                        "Type": {
+                          "type": "@5"
+                        }
+                      }
+                    },
+                    "len": 32
+                  }
+                }
+              },
+              "id": "hex"
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@5",
+        "type": {
+          "value": {
+            "Int": {
+              "bits": 8,
+              "isSigned": false
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@6",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "thread",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@5"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "key",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@7"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@7"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "days",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@8"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": [
+                {
+                  "name": "tuple",
+                  "value": "named"
+                }
+              ]
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@7",
+        "type": {
+          "value": {
+            "Custom": {
+              "type": {
+                "value": {
+                  "List": {
+                    "type": {
+                      "value": {
+                        "Type": {
+                          "type": "@5"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "id": "hex"
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@8",
+        "type": {
+          "value": {
+            "Int": {
+              "bits": 16,
+              "isSigned": false
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "EventRow",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "block",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "emitter",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "AccountNumber"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "key",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@7"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@7"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "expires",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@12"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "AccountNumber",
+        "type": {
+          "value": {
+            "Custom": {
+              "type": {
+                "value": {
+                  "Object": {
+                    "members": [
+                      {
+                        "name": "value",
+                        "type": {
+                          "value": {
+                            "Type": {
+                              "type": "@11"
+                            }
+                          }
+                        },
+                        "attributes": []
+                      }
+                    ],
+                    "attributes": [
+                      {
+                        "name": "definitionWillNotChange",
+                        "value": ""
+                      }
+                    ]
+                  }
+                }
+              },
+              "id": "AccountNumber"
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@11",
+        "type": {
+          "value": {
+            "Int": {
+              "bits": 64,
+              "isSigned": false
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@12",
+        "type": {
+          "value": {
+            "Int": {
+              "bits": 64,
+              "isSigned": true
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "KeyRow",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "emitter",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "AccountNumber"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "key",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@7"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "block",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "HashRow",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "block",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "emitter",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "AccountNumber"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "hash",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@4"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "RangeLength",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "length",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "Range",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "checkpoint",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "flagged",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@17"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "tree",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "Growing"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@17",
+        "type": {
+          "value": {
+            "Custom": {
+              "type": {
+                "value": {
+                  "Int": {
+                    "bits": 1,
+                    "isSigned": false
+                  }
+                }
+              },
+              "id": "bool"
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "Growing",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "count",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "stack",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@19"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "@19",
+        "type": {
+          "value": {
+            "List": {
+              "type": {
+                "value": {
+                  "Type": {
+                    "type": "@4"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "RangeLeaf",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "block",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "root",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@4"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "RangeRoot",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "checkpoint",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "length",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "root",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@4"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      },
+      {
+        "name": "BlockRow",
+        "type": {
+          "value": {
+            "Object": {
+              "members": [
+                {
+                  "name": "block",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                },
+                {
+                  "name": "count",
+                  "type": {
+                    "value": {
+                      "Type": {
+                        "type": "@1"
+                      }
+                    }
+                  },
+                  "attributes": []
+                }
+              ],
+              "attributes": []
+            }
+          }
+        },
+        "attributes": []
+      }
+    ],
+    "ir_version": 1
+  },
+  "actions": {
+    "blockStart": {
+      "params": {
+        "value": {
+          "Type": {
+            "type": "@2"
+          }
+        }
+      },
+      "result": {
+        "value": {
+          "Type": {
+            "type": "@3"
+          }
+        }
+      }
+    },
+    "emit": {
+      "params": {
+        "value": {
+          "Type": {
+            "type": "@6"
+          }
+        }
+      },
+      "result": {
+        "value": {
+          "Type": {
+            "type": "@1"
+          }
+        }
+      }
+    },
+    "setRange": {
+      "params": {
+        "value": {
+          "Type": {
+            "type": "@0"
+          }
+        }
+      },
+      "result": null
+    }
+  },
+  "history": {},
+  "merkle": {},
+  "database": {
+    "service": [
+      {
+        "name": "RangeLengthTable",
+        "table": 4,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "RangeLength"
+            }
+          }
+        },
+        "indexes": [
+          []
+        ]
+      },
+      {
+        "name": "RangeTable",
+        "table": 5,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "Range"
+            }
+          }
+        },
+        "indexes": [
+          []
+        ]
+      }
+    ],
+    "writeOnly": [
+      {
+        "name": "EventTable",
+        "table": 0,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "EventRow"
+            }
+          }
+        },
+        "indexes": [
+          [
+            {
+              "path": [
+                0
+              ],
+              "transform": null,
+              "type": null
+            },
+            {
+              "path": [
+                1
+              ],
+              "transform": null,
+              "type": null
+            }
+          ]
+        ]
+      },
+      {
+        "name": "ByKeyTable",
+        "table": 1,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "KeyRow"
+            }
+          }
+        },
+        "indexes": [
+          [
+            {
+              "path": [
+                0
+              ],
+              "transform": null,
+              "type": null
+            },
+            {
+              "path": [
+                1
+              ],
+              "transform": null,
+              "type": null
+            },
+            {
+              "path": [
+                2
+              ],
+              "transform": null,
+              "type": null
+            },
+            {
+              "path": [
+                3
+              ],
+              "transform": null,
+              "type": null
+            }
+          ]
+        ]
+      },
+      {
+        "name": "HashTable",
+        "table": 3,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "HashRow"
+            }
+          }
+        },
+        "indexes": [
+          [
+            {
+              "path": [
+                0
+              ],
+              "transform": null,
+              "type": null
+            },
+            {
+              "path": [
+                1
+              ],
+              "transform": null,
+              "type": null
+            }
+          ]
+        ]
+      },
+      {
+        "name": "RangeLeafTable",
+        "table": 6,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "RangeLeaf"
+            }
+          }
+        },
+        "indexes": [
+          [
+            {
+              "path": [
+                0
+              ],
+              "transform": null,
+              "type": null
+            }
+          ]
+        ]
+      },
+      {
+        "name": "RangeRootTable",
+        "table": 7,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "RangeRoot"
+            }
+          }
+        },
+        "indexes": [
+          [
+            {
+              "path": [
+                0
+              ],
+              "transform": null,
+              "type": null
+            }
+          ]
+        ]
+      },
+      {
+        "name": "BlockTable",
+        "table": 2,
+        "type": {
+          "value": {
+            "Type": {
+              "type": "BlockRow"
+            }
+          }
+        },
+        "indexes": [
+          [
+            {
+              "path": [
+                0
+              ],
+              "transform": null,
+              "type": null
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}
