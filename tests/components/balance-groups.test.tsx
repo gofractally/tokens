@@ -248,8 +248,8 @@ describe("a token's icon", () => {
         expect(icon).toMatch(/^b[a-z2-7]{58}$/);
         expect(icon).toBe(iconOf(HANDLE.toLowerCase()));
         testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
-        const src = coinSource(coinOf(token(HANDLE), true), { icon, svg: "" });
-        const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={src} />);
+        const src = coinSource(coinOf(token(HANDLE), true), { icon, svg: "", inside: 0 });
+        const markup = renderToStaticMarkup(<CoinFace tokenId={7} face={src} />);
         expect(markup).toContain(`<img src="https://tokens.open.localhost:8080/proxy/ipfs/ipfs/${icon}"`);
         expect(markup).toContain("rounded-full");
         expect(markup).not.toContain("/icon/");
@@ -263,8 +263,8 @@ describe("a token's icon", () => {
     // first paint.
     it("is drawn in a box of fixed width and height, and decoded off the page's own work", () => {
         testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
-        const src = coinSource(coinOf(token(HANDLE), true), { icon: token(HANDLE).icon, svg: "" });
-        const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={src} />);
+        const src = coinSource(coinOf(token(HANDLE), true), { icon: token(HANDLE).icon, svg: "", inside: 0 });
+        const markup = renderToStaticMarkup(<CoinFace tokenId={7} face={src} />);
         const img = markup.match(/<img[^>]*>/)?.[0] ?? "";
         expect(img).toContain(`width="${ICON_BOX}"`);
         expect(img).toContain(`height="${ICON_BOX}"`);
@@ -280,8 +280,8 @@ describe("a token's icon", () => {
         const icon = token(HANDLE).icon;
         const pending = { ...token(HANDLE), id: 7 };
         const blocked = coinOf(pending, false);
-        expect(coinSource(blocked, { icon, svg: "" })).toBeUndefined();
-        expect(coinSource(blocked, { icon: "", svg: "<svg />" })).toBeUndefined();
+        expect(coinSource(blocked, { icon, svg: "", inside: 0 })).toBeUndefined();
+        expect(coinSource(blocked, { icon: "", svg: "<svg />", inside: 7800 })).toBeUndefined();
         const markup = renderToStaticMarkup(<TokenIcon tokenId={7} token={pending} accepted={false} />);
         expect(markup).not.toContain("<img");
         expect(markup).not.toContain(icon);
@@ -335,7 +335,7 @@ describe("a token's icon", () => {
         const read = coinReader(async (method, args) => {
             expect(method).toBe("coin_images");
             requests.push(args);
-            return args.tokens.map(({icon}) => ({icon, svg: icon ? "" : svg}));
+            return args.tokens.map(({icon}) => ({icon, svg: icon ? "" : svg, inside: 0}));
         });
         const info = { ...token(""), id: 7, name: "gold", issuer: "alice", label: "alice.gold" };
         const named = coinOf(info, true);
@@ -351,16 +351,40 @@ describe("a token's icon", () => {
             { tokens: [named, registered, {...registered, accepted: false}], size: 36 },
             { tokens: [unnamed], size: 56 },
         ]);
-        expect(a).toBe("data:image/svg+xml," + encodeURIComponent(svg));
+        expect(a?.src).toBe("data:image/svg+xml," + encodeURIComponent(svg));
         expect(b).toBe(a);
-        expect(c).toContain("/proxy/ipfs/ipfs/" + registered.icon);
+        expect(c?.src).toContain("/proxy/ipfs/ipfs/" + registered.icon);
         expect(d).toBeUndefined();
-        const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={a} />);
+        const markup = renderToStaticMarkup(<CoinFace tokenId={7} face={a} />);
         expect(markup).toContain("data:image/svg+xml,");
         expect(markup).not.toContain("rounded-full");
         expect(markup).not.toContain("<svg");
-        expect(coinSource(registered, {icon: token(HANDLE.replace("AB","CD")).icon, svg: ""})).toBeUndefined();
-        expect(coinSource(named, {icon: registered.icon, svg})).toBeUndefined();
+        expect(coinSource(registered, {icon: token(HANDLE.replace("AB","CD")).icon, svg: "", inside: 0})).toBeUndefined();
+        expect(coinSource(named, {icon: registered.icon, svg, inside: 7500})).toBeUndefined();
+    });
+
+    it("centers a registered picture in its issuer ring without clipping the rim or inserting SVG", () => {
+        testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
+        const coin = coinOf(token(HANDLE), true);
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg"><circle r="2"/></svg>';
+        const answer = {icon: coin.icon, svg, inside: 7345};
+        const face = coinSource(coin, answer);
+        const markup = renderToStaticMarkup(<CoinFace tokenId={7} face={face} />);
+        const images = markup.match(/<img[^>]*>/g) ?? [];
+        expect(images.length).toBe(2);
+        expect(markup.split("<img")[0]).not.toContain("rounded-full");
+        expect(images[0]).toContain("data:image/svg+xml,");
+        expect(images[0]).not.toContain("rounded-full");
+        expect(images[1]).toContain("/proxy/ipfs/ipfs/" + coin.icon);
+        expect(images[1]).toContain("rounded-full");
+        expect(images[1]).toContain("width:73.45%");
+        expect(images[1]).toContain("height:73.45%");
+        expect(images[1]).toContain("translate(-50%, -50%)");
+        expect(markup).not.toContain("<svg");
+        expect(coinSource({...coin, accepted: false}, answer)).toBeUndefined();
+        for (const inside of [-1, 0, 1.2, 10001]) {
+            expect(coinSource(coin, {...answer, inside})).toEqual({src: face?.src});
+        }
     });
 
     it("limits a batch to 64 and keeps the letter fallback for offline or incomplete results", async () => {

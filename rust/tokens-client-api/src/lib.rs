@@ -33,11 +33,14 @@ pub struct CoinSource {
     pub accepted: bool,
 }
 
-/// At most one is populated. A withheld or unavailable image has neither.
+/// A registered icon may have its issuer's ring. Without an icon, the SVG
+/// is a complete generated coin. A withheld image has neither.
 #[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema, JsonText)]
 pub struct CoinImage {
     pub icon: String,
     pub svg: String,
+    /// Ring opening as a diameter in hundredths of a percent. Zero for no ring.
+    pub inside: u32,
 }
 
 /// ONE ADDRESS THE ASKING APP HOLDS FOR THE SIGNED-IN PERSON (a live
