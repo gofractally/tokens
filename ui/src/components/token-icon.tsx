@@ -39,7 +39,9 @@ export function TokenIcon({ tokenId, token, accepted, size = ICON_BOX, className
 /** Use the same image element and fixed box for both sources. */
 export function CoinFace({ tokenId, size = ICON_BOX, className, src }: Pick<Props, "tokenId" | "size" | "className"> & { src?: string }) {
     const [failed, setFailed] = useState<string>();
-    const base = cn("flex size-9 shrink-0 items-center justify-center rounded-full", className);
+    // Generated coins can have polygonal rims. Only round photos and initials.
+    const generated = src && src !== failed && src.startsWith("data:image/svg+xml,");
+    const base = cn("flex size-9 shrink-0 items-center justify-center", !generated && "rounded-full", className);
     if (src && src !== failed) {
         return (
             <img

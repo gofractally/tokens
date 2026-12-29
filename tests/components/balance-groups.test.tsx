@@ -251,6 +251,7 @@ describe("a token's icon", () => {
         const src = coinSource(coinOf(token(HANDLE), true), { icon, svg: "" });
         const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={src} />);
         expect(markup).toContain(`<img src="https://tokens.open.localhost:8080/proxy/ipfs/ipfs/${icon}"`);
+        expect(markup).toContain("rounded-full");
         expect(markup).not.toContain("/icon/");
         expect(markup).not.toContain("//ipfs.");
         // Another image is another address.
@@ -356,6 +357,7 @@ describe("a token's icon", () => {
         expect(d).toBeUndefined();
         const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={a} />);
         expect(markup).toContain("data:image/svg+xml,");
+        expect(markup).not.toContain("rounded-full");
         expect(markup).not.toContain("<svg");
         expect(coinSource(registered, {icon: token(HANDLE.replace("AB","CD")).icon, svg: ""})).toBeUndefined();
         expect(coinSource(named, {icon: registered.icon, svg})).toBeUndefined();
