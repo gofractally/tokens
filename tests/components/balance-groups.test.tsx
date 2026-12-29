@@ -248,7 +248,7 @@ describe("a token's icon", () => {
         expect(icon).toMatch(/^b[a-z2-7]{58}$/);
         expect(icon).toBe(iconOf(HANDLE.toLowerCase()));
         testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
-        const src = coinSource(coinOf(token(HANDLE), true), { icon, svg: "", inside: 0 });
+        const src = coinSource(coinOf(token(HANDLE), true), { icon, svg: "<svg />", inside: 7200 });
         const markup = renderToStaticMarkup(<CoinFace tokenId={7} face={src} />);
         expect(markup).toContain(`<img src="https://tokens.open.localhost:8080/proxy/ipfs/ipfs/${icon}"`);
         expect(markup).toContain("rounded-full");
@@ -263,9 +263,9 @@ describe("a token's icon", () => {
     // first paint.
     it("is drawn in a box of fixed width and height, and decoded off the page's own work", () => {
         testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
-        const src = coinSource(coinOf(token(HANDLE), true), { icon: token(HANDLE).icon, svg: "", inside: 0 });
+        const src = coinSource(coinOf(token(HANDLE), true), { icon: token(HANDLE).icon, svg: "<svg />", inside: 7200 });
         const markup = renderToStaticMarkup(<CoinFace tokenId={7} face={src} />);
-        const img = markup.match(/<img[^>]*>/)?.[0] ?? "";
+        const img = markup.match(/<img[^>]*>/g)?.find(tag => tag.includes("token-icon-image")) ?? "";
         expect(img).toContain(`width="${ICON_BOX}"`);
         expect(img).toContain(`height="${ICON_BOX}"`);
         expect(img).toContain('decoding="async"');
@@ -335,7 +335,7 @@ describe("a token's icon", () => {
         const read = coinReader(async (method, args) => {
             expect(method).toBe("coin_images");
             requests.push(args);
-            return args.tokens.map(({icon}) => ({icon, svg: icon ? "" : svg, inside: 0}));
+            return args.tokens.map(({icon}) => ({icon, svg, inside: icon ? 7200 : 0}));
         });
         const info = { ...token(""), id: 7, name: "gold", issuer: "alice", label: "alice.gold" };
         const named = coinOf(info, true);
@@ -382,8 +382,18 @@ describe("a token's icon", () => {
         expect(images[1]).toContain("translate(-50%, -50%)");
         expect(markup).not.toContain("<svg");
         expect(coinSource({...coin, accepted: false}, answer)).toBeUndefined();
-        for (const inside of [-1, 0, 1.2, 10001]) {
-            expect(coinSource(coin, {...answer, inside})).toEqual({src: face?.src});
+    });
+
+    it("keeps the lettered disc and never requests a bare picture without a usable issuer ring", () => {
+        const coin = coinOf(token(HANDLE), true);
+        for (const invalid of [{ svg: "", inside: 0 }, { svg: "", inside: 7200 },
+            ...[-1, 0, 1.2, 10001].map(inside => ({ svg: "<svg />", inside }))]) {
+            const face = coinSource(coin, { icon: coin.icon, ...invalid });
+            expect(face).toBeUndefined();
+            const markup = renderToStaticMarkup(<CoinFace tokenId={7} face={face} />);
+            expect(markup).toContain("aria-hidden");
+            expect(markup).not.toContain("<img");
+            expect(markup).not.toContain(coin.icon);
         }
     });
 

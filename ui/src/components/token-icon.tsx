@@ -90,10 +90,8 @@ export function CoinFace({ tokenId, size = ICON_BOX, className, face, onLoaded, 
     const [failed, setFailed] = useState<string>();
     const [brokenRing, setBrokenRing] = useState<string>();
     const base = cn("flex size-9 shrink-0 items-center justify-center", className);
-    if (face && face.src !== failed) {
-        const { src } = face;
-        const ring = face.ring?.src === brokenRing ? undefined : face.ring;
-        const rounded = !src.startsWith("data:image/svg+xml,");
+    if (face && face.src !== failed && (face.ring ? face.ring.src !== brokenRing : face.src.startsWith("data:image/svg+xml,"))) {
+        const { src, ring } = face;
         const loaded = (image: HTMLImageElement) => {
             if (onLoaded && (!ring || Array.from(image.parentElement!.querySelectorAll("img"))
                 .every(img => img.complete && img.naturalWidth > 0))) onLoaded();
@@ -108,7 +106,7 @@ export function CoinFace({ tokenId, size = ICON_BOX, className, face, onLoaded, 
                 data-testid={onLoaded ? "token-issuer-mark" : "token-icon-image"}
                 onLoad={onLoaded && (e => loaded(e.currentTarget))}
                 onError={() => { setFailed(src); onBroken?.(); }}
-                className={cn(!ring && base, "object-cover", rounded && "rounded-full")}
+                className={cn(!ring && base, "object-cover", ring && "rounded-full")}
                 style={ring && { position: "absolute", width: ring.diameter, height: ring.diameter,
                     top: "50%", left: "50%", transform: "translate(-50%, -50%)" }}
             />

@@ -21,12 +21,11 @@ export function coinSource(coin: Coin, answer: CoinImage): CoinFaceSource | unde
         ? "data:image/svg+xml," + encodeURIComponent(answer.svg) : undefined;
     if (coin.icon) {
         if (!coin.accepted || answer.icon !== coin.icon || !/^b[a-z2-7]{58}$/.test(coin.icon)) return;
-        const src = iconAddress(coin.icon);
+        // Registered pictures belong inside the issuer's ring on both sides.
+        // Leave the lettered disc in place without even resolving a bare CID.
         const { inside } = answer;
-        if (svg && Number.isInteger(inside) && inside > 0 && inside <= 10000) {
-            return { src, ring: { src: svg, diameter: String(inside / 100) + "%" } };
-        }
-        return { src };
+        if (!svg || !Number.isInteger(inside) || inside <= 0 || inside > 10000) return;
+        return { src: iconAddress(coin.icon), ring: { src: svg, diameter: String(inside / 100) + "%" } };
     }
     if (answer.icon === "" && svg) return { src: svg };
 }
@@ -91,9 +90,7 @@ export function backReader(ask: BackAsk) {
             const { mark, svg, inside, rim } = result[0];
             if (typeof mark !== "string" || typeof rim !== "string") return;
             const face = coinSource({ ...token, name: "", icon: mark }, { icon: mark, svg, inside });
-            // A mark alone is not a reverse. Keep showing the front on a
-            // malformed answer instead of losing the issuer's outline.
-            if (!face || (mark && !face.ring)) return;
+            if (!face) return;
             return { face, rim };
         } catch {
             // A failed read leaves the front usable. The next hover can retry.
