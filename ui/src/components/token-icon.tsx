@@ -1,68 +1,63 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { iconAddress } from "../lib/host";
+import { coinOf, readCoinImage } from "../lib/coin-images";
+import type { TokenInfo } from "../lib/schemas";
 import { tokenInitial } from "../lib/wallet";
-
 import { cn } from "../../shared/lib/utils";
 
 interface Props {
     tokenId: number;
-    /** The text of the icon's content id (`TokenInfo.icon`); empty or absent for none. */
-    icon?: string;
-    /**
-     * THE USER HAS ACCEPTED THE TOKEN, OR ISSUES IT (`iconShownFor`): only
-     * then is its image asked for. Anybody can send anybody a token, and
-     * its icon is whatever file its issuer chose: of a token that merely
-     * waits to be accepted, or that a link names, nothing is fetched and
-     * the lettered disc is drawn.
-     */
+    token?: Pick<TokenInfo, "id" | "issuer" | "name" | "icon">;
+    /** The person accepted the token or is its issuer (`iconShownFor`). */
     accepted: boolean;
+    size?: number;
     className?: string;
 }
 
-/**
- * The image's own width and height, in CSS pixels: the box is this (or
- * what `className` says) whatever the file's own pixel size is.
- */
 export const ICON_BOX = 36;
 
-/**
- * A token's icon, loaded from the Files app by its content id, through
- * this page's own host (`iconAddress`). Without one (or if it does
- * not load, or the user has not accepted the token): a disc in the
- * token's own colour with the first letter of its name (of what its
- * issuer named it), or its number if it has neither.
- */
-export const TokenIcon = ({ tokenId, icon, accepted, className }: Props) => {
-    const [failed, setFailed] = useState<string | null>(null);
-    const base = cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-full",
-        className,
-    );
+/** Tokens selects the registered image or requests the default from Accounts.
+ * Keep the letter while waiting, offline or whenever the selection changes. */
+export function TokenIcon({ tokenId, token, accepted, size = ICON_BOX, className }: Props) {
+    const { issuer, name, icon } = token ?? {};
+    const coin = useMemo(() => issuer && token?.id === tokenId
+        ? coinOf({ id: tokenId, issuer, name: name ?? "", icon: icon ?? "" }, accepted)
+        : undefined, [tokenId, token?.id, issuer, name, icon, accepted]);
+    const [shown, show] = useState<{ coin: typeof coin; size: number; src?: string }>();
+    useEffect(() => {
+        if (!coin) return;
+        let current = true;
+        void readCoinImage(coin, size).then((src) => {
+            if (current) show({ coin, size, src });
+        });
+        return () => { current = false; };
+    }, [coin, size]);
+    return <CoinFace tokenId={tokenId} size={size} className={className}
+        src={shown && shown.coin === coin && shown.size === size ? shown.src : undefined} />;
+}
 
-    if (accepted && icon && icon !== failed) {
+/** Use the same image element and fixed box for both sources. */
+export function CoinFace({ tokenId, size = ICON_BOX, className, src }: Pick<Props, "tokenId" | "size" | "className"> & { src?: string }) {
+    const [failed, setFailed] = useState<string>();
+    const base = cn("flex size-9 shrink-0 items-center justify-center rounded-full", className);
+    if (src && src !== failed) {
         return (
             <img
-                src={iconAddress(icon)}
+                src={src}
                 alt=""
-                width={ICON_BOX}
-                height={ICON_BOX}
+                width={size}
+                height={size}
                 decoding="async"
                 data-testid="token-icon-image"
-                onError={() => setFailed(icon)}
+                onError={() => setFailed(src)}
                 className={cn(base, "object-cover")}
             />
         );
     }
-
-    const hue = (tokenId * 137) % 360;
     return (
-        <span
-            aria-hidden
-            className={cn(base, "text-xs font-semibold text-white")}
-            style={{ backgroundColor: `hsl(${hue} 55% 40%)` }}
-        >
+        <span aria-hidden className={cn(base, "text-xs font-semibold text-white")}
+            style={{ backgroundColor: `hsl(${(tokenId * 137) % 360} 55% 40%)` }}>
             {tokenInitial(tokenId) || tokenId}
         </span>
     );
-};
+}

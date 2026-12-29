@@ -21,6 +21,25 @@ use psio::{GraphqlObject, JsonText, PsszPack, PsszUnpack, ToPsszSchema};
 /// What a live query selects from: the schema the plugin publishes.
 pub mod live_schema;
 
+/// Public information already on the displayed wallet row. An unnamed
+/// token uses its local name (# and token number), never a display label.
+#[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema, JsonText)]
+pub struct CoinSource {
+    pub issuer: String,
+    pub name: String,
+    /// The registered Files CID in its canonical text form or empty.
+    pub icon: String,
+    /// The viewer has accepted this token or is its issuer.
+    pub accepted: bool,
+}
+
+/// At most one is populated. A withheld or unavailable image has neither.
+#[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema, JsonText)]
+pub struct CoinImage {
+    pub icon: String,
+    pub svg: String,
+}
+
 /// ONE ADDRESS THE ASKING APP HOLDS FOR THE SIGNED-IN PERSON (a live
 /// query's `heldBy`): a row of the token whose trustee is the app that
 /// asks and whose beneficiary is the person.
@@ -2950,6 +2969,8 @@ interface! {
     /// second `request_changed`). What the command changed arrives
     /// afterwards as events of the block it is in.
     pub trait Api = "tokens" {
+        /// Resolve up to 64 visible rows, preserving their order.
+        fn coin_images(tokens: Vec<CoinSource>, size: u32) -> Vec<CoinImage>;
         /// From the broker, once, first: who is signed in, the name this
         /// plugin is deployed under, the network. The plugin reads none
         /// of the three arguments (`user`: the account; `service`: this

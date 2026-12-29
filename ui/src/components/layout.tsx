@@ -160,7 +160,8 @@ const Issued = ({ user }: { user: string }) => {
                         >
                             <TokenIcon
                                 tokenId={token.id}
-                                icon={token.icon}
+                                token={token}
+                                size={32}
                                 accepted
                                 className="size-8 text-xs"
                             />

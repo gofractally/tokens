@@ -57,7 +57,8 @@ export const TokenSelect = ({
                     <span className="flex items-center gap-2">
                         <TokenIcon
                             tokenId={b.tokenId}
-                            icon={tokenOf(wallet, b.tokenId)?.icon}
+                            token={tokenOf(wallet, b.tokenId)}
+                            size={20}
                             accepted={b.accepted}
                             className="size-5 text-[9px]"
                         />

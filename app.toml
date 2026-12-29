@@ -22,6 +22,7 @@ img-src = "'self' data: branding.{{root}}"
 connect-src = "'self' profiles.{{root}} tokens.{{root}}"
 
 [dependencies]
+"accounts" = "Draw local token faces for tokens without an issuer icon."
 "profiles" = "With permission, show an account's display name and picture."
 "terms" = "Show token terms from issuers that use the shared terms page."
 "merkle" = "Record a proof when a transfer requests one."

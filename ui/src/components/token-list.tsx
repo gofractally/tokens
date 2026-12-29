@@ -555,7 +555,8 @@ export const YourTokens = ({
                                                         </span>
                                                         <TokenIcon
                                                             tokenId={row.token.id}
-                                                            icon={row.token.icon}
+                                                            token={row.token}
+                                                            size={32}
                                                             accepted={iconShownFor(
                                                                 wallet,
                                                                 user,
@@ -599,7 +600,8 @@ export const YourTokens = ({
                                                     >
                                                         <TokenIcon
                                                             tokenId={row.token.id}
-                                                            icon={row.token.icon}
+                                                            token={row.token}
+                                                            size={40}
                                                             accepted={iconShownFor(
                                                                 wallet,
                                                                 user,

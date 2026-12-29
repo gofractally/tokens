@@ -15,7 +15,8 @@ import { iconShownFor } from "../../ui/src/lib/wallet";
 import { piecesOf, rowsOf, withTyped, zForm, zGroups, zPluginToken } from "../../ui/src/lib/groups";
 import { type TokenList, tokensOf, zTokenList } from "../../ui/src/lib/token-list";
 import { BalanceGroups, GroupNotes, GroupTitle } from "../../ui/src/components/balance-groups";
-import { ICON_BOX, TokenIcon } from "../../ui/src/components/token-icon";
+import { type Coin, coinOf, coinReader, coinSource } from "../../ui/src/lib/coin-images";
+import { CoinFace, ICON_BOX, TokenIcon } from "../../ui/src/components/token-icon";
 import { Summary, YourTokens } from "../../ui/src/components/token-list";
 
 // THE CASES, AS A PAGE IS GIVEN THEM. The file is the plugin's records in
@@ -229,7 +230,7 @@ describe("a token's icon", () => {
 
     it("is no icon where the plugin wrote none, and the lettered disc is drawn", () => {
         expect(token("").icon).toBe("");
-        const markup = renderToStaticMarkup(<TokenIcon tokenId={7} icon="" accepted />);
+        const markup = renderToStaticMarkup(<TokenIcon tokenId={7} token={{...token(""), id:7}} accepted />);
         expect(markup).not.toContain("<img");
         expect(markup).toContain("aria-hidden");
         // Every token of the cases has none.
@@ -247,7 +248,8 @@ describe("a token's icon", () => {
         expect(icon).toMatch(/^b[a-z2-7]{58}$/);
         expect(icon).toBe(iconOf(HANDLE.toLowerCase()));
         testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
-        const markup = renderToStaticMarkup(<TokenIcon tokenId={7} icon={icon} accepted />);
+        const src = coinSource(coinOf(token(HANDLE), true), { icon, svg: "" });
+        const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={src} />);
         expect(markup).toContain(`<img src="https://tokens.open.localhost:8080/proxy/ipfs/ipfs/${icon}"`);
         expect(markup).not.toContain("/icon/");
         expect(markup).not.toContain("//ipfs.");
@@ -260,7 +262,8 @@ describe("a token's icon", () => {
     // first paint.
     it("is drawn in a box of fixed width and height, and decoded off the page's own work", () => {
         testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
-        const markup = renderToStaticMarkup(<TokenIcon tokenId={7} icon={token(HANDLE).icon} accepted />);
+        const src = coinSource(coinOf(token(HANDLE), true), { icon: token(HANDLE).icon, svg: "" });
+        const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={src} />);
         const img = markup.match(/<img[^>]*>/)?.[0] ?? "";
         expect(img).toContain(`width="${ICON_BOX}"`);
         expect(img).toContain(`height="${ICON_BOX}"`);
@@ -274,7 +277,11 @@ describe("a token's icon", () => {
     it("is not asked for of a token that only waits to be accepted: the lettered disc is drawn", () => {
         testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
         const icon = token(HANDLE).icon;
-        const markup = renderToStaticMarkup(<TokenIcon tokenId={7} icon={icon} accepted={false} />);
+        const pending = { ...token(HANDLE), id: 7 };
+        const blocked = coinOf(pending, false);
+        expect(coinSource(blocked, { icon, svg: "" })).toBeUndefined();
+        expect(coinSource(blocked, { icon: "", svg: "<svg />" })).toBeUndefined();
+        const markup = renderToStaticMarkup(<TokenIcon tokenId={7} token={pending} accepted={false} />);
         expect(markup).not.toContain("<img");
         expect(markup).not.toContain(icon);
         expect(markup).toContain("aria-hidden");
@@ -301,7 +308,7 @@ describe("a token's icon", () => {
 
     // FAULT: the list of the user's tokens fetching the icon of a row
     // that is there only because something waits.
-    it("is the lettered disc on the list's row of a token that waits, and the image on an accepted one's", () => {
+    it("loads no files before the plugin answers, including for accepted tokens", () => {
         testWindow.location = new URL("https://tokens.open.localhost:8080/");
         const answered = zTokenList.parse(LISTED[0].list);
         const first = tokensOf(answered)[0];
@@ -317,7 +324,53 @@ describe("a token's icon", () => {
                 </MemoryRouter>,
             );
         expect(list(false)).not.toContain("<img");
-        expect(list(true)).toContain(`<img src="https://tokens.open.localhost:8080/proxy/ipfs/ipfs/${row.token.icon}"`);
+        expect(list(true)).not.toContain("<img");
+    });
+
+    it("batches by size, sends the raw token name, and coalesces only identical permissions", async () => {
+        testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
+        const requests: { tokens: Coin[]; size: number }[] = [];
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg"><circle r="2"/></svg>';
+        const read = coinReader(async (method, args) => {
+            expect(method).toBe("coin_images");
+            requests.push(args);
+            return args.tokens.map(({icon}) => ({icon, svg: icon ? "" : svg}));
+        });
+        const info = { ...token(""), id: 7, name: "gold", issuer: "alice", label: "alice.gold" };
+        const named = coinOf(info, true);
+        const unnamed = coinOf({...info, name: ""}, true);
+        const registered = coinOf({...info, icon: token(HANDLE).icon}, true);
+        expect(named.name).toBe("gold");
+        expect(unnamed.name).toBe("#7");
+        const [a, b, c, d] = await Promise.all([
+            read(named, 36), read(named, 36), read(registered, 36), read({...registered, accepted: false}, 36),
+            read(unnamed, 56),
+        ]);
+        expect(requests).toEqual([
+            { tokens: [named, registered, {...registered, accepted: false}], size: 36 },
+            { tokens: [unnamed], size: 56 },
+        ]);
+        expect(a).toBe("data:image/svg+xml," + encodeURIComponent(svg));
+        expect(b).toBe(a);
+        expect(c).toContain("/proxy/ipfs/ipfs/" + registered.icon);
+        expect(d).toBeUndefined();
+        const markup = renderToStaticMarkup(<CoinFace tokenId={7} src={a} />);
+        expect(markup).toContain("data:image/svg+xml,");
+        expect(markup).not.toContain("<svg");
+        expect(coinSource(registered, {icon: token(HANDLE.replace("AB","CD")).icon, svg: ""})).toBeUndefined();
+        expect(coinSource(named, {icon: registered.icon, svg})).toBeUndefined();
+    });
+
+    it("limits a batch to 64 and keeps the letter fallback for offline or incomplete results", async () => {
+        const counts: number[] = [];
+        const read = coinReader(async (_, {tokens}) => {
+            counts.push(tokens.length);
+            if (counts.length === 1) throw new Error("offline");
+            return [];
+        });
+        const rows = Array.from({length: 67}, (_, n) => read({issuer: "alice", name: "#" + n, accepted: true, icon: ""}, 32));
+        expect((await Promise.all(rows)).every(src => src === undefined)).toBe(true);
+        expect(counts).toEqual([64, 3]);
     });
 
     it("is none where what was written is not a handle's 36 bytes", () => {

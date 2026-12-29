@@ -126,7 +126,8 @@ export const PermissionRequestPage = () => {
                     {tokenId !== undefined && (
                         <TokenIcon
                             tokenId={tokenId}
-                            icon={token?.icon}
+                            token={token}
+                            size={40}
                             accepted={iconShownFor(wallet, user, tokenId)}
                             className="size-10 text-sm"
                         />

@@ -33,6 +33,7 @@ pub mod logic;
 pub mod standing;
 
 pub mod callers;
+mod coin_images;
 #[cfg(feature = "audit-faults")]
 pub mod faults;
 pub mod live;

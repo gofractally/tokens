@@ -1,6 +1,13 @@
 {
   "format": 1,
   "interfaces": {
+    "accounts": {
+      "sha256": "fb6792a9f45e35316fc6e475f5d70a78b3ecbc6d8305abb24d1e0a62a51f0f97",
+      "methods": [
+        "exists",
+        "getAccount"
+      ]
+    },
     "merkle": {
       "sha256": "cf0a43637c67ce7b26b2131ba24a88b7adb3bd1d123015e5b28a46968513d89a",
       "methods": [

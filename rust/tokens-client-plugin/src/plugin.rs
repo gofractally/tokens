@@ -2576,6 +2576,15 @@ pub(crate) async fn issued_tokens_as_of(page: Page) -> Result<AsOf<Connection<ap
 }
 
 impl ApiHandler for Tokens {
+    async fn coin_images(
+        &self,
+        tokens: Vec<api::CoinSource>,
+        size: u32,
+    ) -> Result<Vec<api::CoinImage>> {
+        callers::held_to(Caller::OwnView, "coin_images")?;
+        crate::coin_images::resolve(tokens, size).await
+    }
+
     async fn login(&self, _user: String, _service: String, _chain: String) -> Result<()> {
         // Who, as what and where are the runtime's to remember
         // (`host::user()` ...). What this plugin does on it: start keeping
