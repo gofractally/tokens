@@ -2576,6 +2576,15 @@ pub(crate) async fn issued_tokens_as_of(page: Page) -> Result<AsOf<Connection<ap
 }
 
 impl ApiHandler for Tokens {
+    async fn coin_backs(
+        &self,
+        tokens: Vec<api::CoinBackSource>,
+        size: u32,
+    ) -> Result<Vec<api::CoinBack>> {
+        callers::held_to(Caller::OwnView, "coin_backs")?;
+        crate::coin_images::backs(tokens, size).await
+    }
+
     async fn coin_images(
         &self,
         tokens: Vec<api::CoinSource>,

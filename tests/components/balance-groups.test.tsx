@@ -15,7 +15,7 @@ import { iconShownFor } from "../../ui/src/lib/wallet";
 import { piecesOf, rowsOf, withTyped, zForm, zGroups, zPluginToken } from "../../ui/src/lib/groups";
 import { type TokenList, tokensOf, zTokenList } from "../../ui/src/lib/token-list";
 import { BalanceGroups, GroupNotes, GroupTitle } from "../../ui/src/components/balance-groups";
-import { type Coin, coinOf, coinReader, coinSource } from "../../ui/src/lib/coin-images";
+import { type Coin, backReader, coinOf, coinReader, coinSource } from "../../ui/src/lib/coin-images";
 import { CoinFace, ICON_BOX, TokenIcon } from "../../ui/src/components/token-icon";
 import { Summary, YourTokens } from "../../ui/src/components/token-list";
 
@@ -385,6 +385,43 @@ describe("a token's icon", () => {
         for (const inside of [-1, 0, 1.2, 10001]) {
             expect(coinSource(coin, {...answer, inside})).toEqual({src: face?.src});
         }
+    });
+
+    it("asks for the issuer side only on demand and only for accepted tokens", async () => {
+        testWindow.location = new URL("https://tokens.open.localhost:8080/token/7");
+        const mark = token(HANDLE).icon;
+        const calls: string[] = [];
+        const row = { id: 7, issuer: "alice", accepted: true };
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>2027</text></svg>';
+        const read = backReader(async (method, args) => {
+            calls.push(method);
+            expect(args).toEqual({ tokens: [row], size: 40 });
+            return [{ mark, rim: "2027", svg, inside: 7025 }];
+        });
+        expect(await read({ ...row, accepted: false }, 40)).toBeUndefined();
+        expect(calls).toEqual([]);
+        const back = await read(row, 40);
+        expect(calls).toEqual(["coin_backs"]);
+        expect(back?.rim).toBe("2027");
+        expect(back?.face.src).toContain("/proxy/ipfs/ipfs/" + mark);
+        expect(back?.face.ring).toEqual({
+            src: "data:image/svg+xml," + encodeURIComponent(svg), diameter: "70.25%",
+        });
+    });
+
+    it("accepts generated backs but refuses malformed marks, missing frames and failed reads", async () => {
+        const row = { id: 7, issuer: "alice", accepted: true };
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+        const reverse = { mark: "", rim: "", svg, inside: 0 };
+        const read = (value: unknown) => backReader(async () => value)(row, 24);
+        expect(await read([reverse])).toEqual({
+            face: { src: "data:image/svg+xml," + encodeURIComponent(svg) }, rim: "",
+        });
+        for (const invalid of [[], null, [null], [reverse, reverse], [{ ...reverse, mark: "/external", inside: 6000 }],
+            [{ ...reverse, mark: token(HANDLE).icon }], [{ ...reverse, svg: "<script>" }]]) {
+            expect(await read(invalid)).toBeUndefined();
+        }
+        expect(await backReader(async () => { throw new Error("offline"); })(row, 24)).toBeUndefined();
     });
 
     it("limits a batch to 64 and keeps the letter fallback for offline or incomplete results", async () => {

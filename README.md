@@ -2,10 +2,16 @@
 
 The token ledger, live client plugin, terminal view and Home app for Psibase. The primary account is **@tokens**. Its HTTP query service is **@tokens+1**. The **@terms** service lets an issuer without its own service offer a terms page.
 
+## Inspect a coin
+
+Hover over an accepted token to turn it over. You can also focus the large coin on the token page with the keyboard. The back shows the issuer’s registered mark or its generated design, with the token’s own rim text when present. The tooltip includes the issuer and rim text at a readable size. Reduced motion switches sides immediately.
+
+The wallet reads the reverse on demand through its own `coin_backs` client method. A prepared binary query selects only `tokensDisplay(ids) { rim }` and `marks(issuers)`. Accounts draws the reverse via `backs`. Only the wallet page loads accepted image handles through Files. Issuer artwork and words are decorative. The unique token name and issuer remain visible separately.
+
 ## Build and test in PsiDE
 
 1. Use a PsiDE kit with the **network-v1** compiler and the SDK in [pside.lock](pside.lock). On Mac, choose **Open from GitHub**, enter **gofractally/tokens** and select **Clone with Git**. A previous UI-only checkout needs a fresh clone or an update.
-2. Choose **Tests** → **Run all** or run `psidk test .` to compile the ledger and run 110 Rust tests alongside 252 UI and approval checks. Use `psidk test . --list` for the case names. The stress test simulates 80,000 blocks and can take longer than the other tests combined.
+2. Choose **Tests** → **Run all** or run `psidk test .` to compile the ledger and run its Rust, UI and approval tests. Use `psidk test . --list` for the case names. The stress test simulates 80,000 blocks and can take longer than the other tests combined.
 3. Choose **Build** to compile the services, modern client plugin, CLI and web entries. This is a large Rust build. Allow several minutes. The source and SDK are sufficient to build and run these suites offline after cloning.
 4. In the Mac app, use **Run in Home** with your private development chain. Review the package replacement, select the confirmation and choose **Build & upgrade in Home**. The desktop host verifies a clean rebuild before updating the system package and its listing. On Home, open **Tokens**.
 

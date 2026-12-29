@@ -75,3 +75,31 @@ export function coinReader(ask: Ask) {
 }
 
 export const readCoinImage = coinReader(callWallet);
+
+export type BackRequest = { id: number; issuer: string; accepted: boolean };
+export type CoinBack = { face: CoinFaceSource; rim: string };
+type BackAsk = (method: "coin_backs", args: { tokens: BackRequest[]; size: number }) => Promise<unknown>;
+
+/** Reverse metadata is public, but a mark is still third-party content. Only
+ * request it for accepted tokens and only when the user inspects the coin. */
+export function backReader(ask: BackAsk) {
+    return async (token: BackRequest, size: number): Promise<CoinBack | undefined> => {
+        if (!token.accepted || !token.issuer) return;
+        try {
+            const result = await ask("coin_backs", { tokens: [token], size });
+            if (!Array.isArray(result) || result.length !== 1) return;
+            const { mark, svg, inside, rim } = result[0];
+            if (typeof mark !== "string" || typeof rim !== "string") return;
+            const face = coinSource({ ...token, name: "", icon: mark }, { icon: mark, svg, inside });
+            // A mark alone is not a reverse. Keep showing the front on a
+            // malformed answer instead of losing the issuer's outline.
+            if (!face || (mark && !face.ring)) return;
+            return { face, rim };
+        } catch {
+            // A failed read leaves the front usable. The next hover can retry.
+            return;
+        }
+    };
+}
+
+export const readCoinBack = backReader(callWallet);

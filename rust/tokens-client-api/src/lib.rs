@@ -43,6 +43,26 @@ pub struct CoinImage {
     pub inside: u32,
 }
 
+/// The identity and acceptance of a visible token. Its issuer's mark is
+/// shared across tokens, while each token has its own words on the rim.
+#[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema, JsonText)]
+pub struct CoinBackSource {
+    pub id: u32,
+    pub issuer: String,
+    pub accepted: bool,
+}
+
+/// The issuer side of an accepted token. A mark is a Files CID, never
+/// image bytes. With no mark, the SVG is the whole generated reverse.
+#[derive(Debug, Clone, Default, PartialEq, Eq, PsszPack, PsszUnpack, ToPsszSchema, JsonText)]
+pub struct CoinBack {
+    pub mark: String,
+    pub rim: String,
+    pub svg: String,
+    /// Mark diameter in hundredths of one percent. Zero for no ring.
+    pub inside: u32,
+}
+
 /// ONE ADDRESS THE ASKING APP HOLDS FOR THE SIGNED-IN PERSON (a live
 /// query's `heldBy`): a row of the token whose trustee is the app that
 /// asks and whose beneficiary is the person.
@@ -2972,6 +2992,9 @@ interface! {
     /// second `request_changed`). What the command changed arrives
     /// afterwards as events of the block it is in.
     pub trait Api = "tokens" {
+        /// Resolve up to 64 reverse faces on demand for the wallet's
+        /// own page. Unaccepted rows are skipped and answered empty.
+        fn coin_backs(tokens: Vec<CoinBackSource>, size: u32) -> Vec<CoinBack>;
         /// Resolve up to 64 visible rows, preserving their order.
         fn coin_images(tokens: Vec<CoinSource>, size: u32) -> Vec<CoinImage>;
         /// From the broker, once, first: who is signed in, the name this

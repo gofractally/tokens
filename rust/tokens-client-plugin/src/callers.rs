@@ -99,6 +99,7 @@ pub const CALLERS: &[(&str, Caller)] = &[
     ("permissions", OwnView),
     ("requests", OwnView),
     ("profile_of", OwnView),
+    ("coin_backs", OwnView),
     ("coin_images", OwnView),
     // ---- display-ready ----
     ("home", OwnView),

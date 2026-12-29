@@ -84,3 +84,28 @@ input[data-form-type="other"]::-webkit-contacts-auto-fill-button {
     position: absolute;
     right: 0;
 }
+
+/* Preserve the row's dimensions and hit area while only the coin turns. */
+.token-coin { perspective: 340px; }
+.token-coin-turn {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transform-style: preserve-3d;
+    transition: transform 420ms cubic-bezier(.4, 0, .2, 1);
+}
+.token-coin-front, .token-coin-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+.token-coin-back,
+.token-coin:focus-visible .token-coin-turn[data-ready="true"] { transform: rotateY(180deg); }
+@media (any-hover: hover) {
+    .token-coin:hover .token-coin-turn[data-ready="true"] { transform: rotateY(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .token-coin-turn { transition: none; }
+}
