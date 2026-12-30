@@ -7,10 +7,12 @@ import { Link, Navigate, useParams, useSearchParams } from "../../vendor/react-r
 import { AcceptToken, IssuerTerms } from "../components/accept-token";
 import { Actions } from "../components/actions";
 import { ActivityList } from "../components/activity-list";
+import Confidential from "../components/confidential";
 import { AddressHistory } from "../components/address-history";
 import { AmountDialog } from "../components/amount-dialog";
 import {
     BalanceGroups,
+    type BalanceRows,
     GroupNotes,
     GroupTitle,
 } from "../components/balance-groups";
@@ -33,7 +35,7 @@ import { useWallet } from "../hooks/use-wallet";
 import { type AddressArg, commands } from "../lib/commands";
 import { isZero } from "../lib/decimal";
 import { rowsOf } from "../lib/groups";
-import { balancesKeptByIssuer, cancellation } from "../lib/issuer";
+import { balancesKeptByIssuer, cancellation, supportsConfidential } from "../lib/issuer";
 import { type TokenInfo } from "../lib/schemas";
 import {
     acceptedIn,
@@ -341,6 +343,14 @@ const Details = ({
 export const TokenScreen = ({ tokenId }: { tokenId: number | undefined }) => {
     const { user, wallet } = useWallet();
     const [open, setOpen] = useState(false);
+    // Balance disclosure also sets history visibility. A different account or
+    // token must never inherit it, even for the first render.
+    const [revealed, setRevealed] = useState<{ user: string; tokenId?: number }>();
+    const showPrivate = revealed?.user === user && revealed.tokenId === tokenId;
+    if (revealed && !showPrivate) setRevealed(undefined);
+    const onShowPrivateChange = useCallback((show: boolean) => {
+        setRevealed(show ? { user, tokenId } : undefined);
+    }, [user, tokenId]);
     // The rows whose details are open, and how many rows are read.
     const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
     const [history, setHistory] = useState<ReadonlySet<string>>(new Set());
@@ -390,6 +400,7 @@ export const TokenScreen = ({ tokenId }: { tokenId: number | undefined }) => {
 
     const name = tokenName(tokenId);
     const cancelled = token.cancelled !== 0;
+    const privateAvailable = !!user && supportsConfidential(token);
     const every = groups.data ? rowsOf(groups.data) : [];
     // The rows of this token that are the user's to remove once it is
     // cancelled: every address the plugin listed that has a row.
@@ -440,6 +451,21 @@ export const TokenScreen = ({ tokenId }: { tokenId: number | undefined }) => {
                 )}
             </div>
         );
+
+    const drawBalances = (extra?: BalanceRows) => groups.data && (
+        <BalanceGroups
+            extra={extra}
+            groups={groups.data}
+            busy={actions.busy}
+            open={opened}
+            onToggle={(row) => setOpened((was) => toggle(was, row.key))}
+            onAct={(row, action) => void actions.act(row, action)}
+            under={under}
+            onChange={() => setOpen(true)}
+            onMore={() => setRows((was) => was + 100)}
+            loadingMore={groups.isFetching}
+        />
+    );
 
     // A very wide window has room for the token's history beside its
     // balances: two columns there, one under the other anywhere else.
@@ -532,17 +558,18 @@ export const TokenScreen = ({ tokenId }: { tokenId: number | undefined }) => {
                     <AcceptAll wallet={wallet} user={user} tokenId={tokenId} verb="Claim" />
                 </div>
                 {groups.data ? (
-                    <BalanceGroups
-                        groups={groups.data}
-                        busy={actions.busy}
-                        open={opened}
-                        onToggle={(row) => setOpened((was) => toggle(was, row.key))}
-                        onAct={(row, action) => void actions.act(row, action)}
-                        under={under}
-                        onChange={() => setOpen(true)}
-                        onMore={() => setRows((was) => was + 100)}
-                        loadingMore={groups.isFetching}
-                    />
+                    privateAvailable ? (
+                        <Confidential
+                            key={`${user}:${tokenId}`}
+                            user={user}
+                            token={tokenId}
+                            name={groups.data.token_name ?? name}
+                            showPrivate={showPrivate}
+                            onShowPrivateChange={onShowPrivateChange}
+                        >
+                            {drawBalances}
+                        </Confidential>
+                    ) : drawBalances()
                 ) : groups.isError ? (
                     <div className="px-5 pb-5 text-center" data-testid="groups-failed">
                         <p className="text-sm">
@@ -581,7 +608,12 @@ export const TokenScreen = ({ tokenId }: { tokenId: number | undefined }) => {
                 />
             </div>
             <Panel className="min-[1560px]:border-l min-[1560px]:border-t-0">
-                <ActivityList user={user} wallet={wallet} tokenId={tokenId} />
+                <ActivityList
+                    user={user}
+                    wallet={wallet}
+                    tokenId={tokenId}
+                    showPrivate={showPrivate}
+                />
             </Panel>
         </div>
     );

@@ -6,8 +6,20 @@ import {
     MAX_SUBACCOUNT,
 } from "../../shared/lib/schemas/account";
 
-import { type Tag, NO_TAG } from "./addresses";
+import { type Tag, NO_TAG, tagOf } from "./addresses";
 import { formatAmount, fromUnits, sumAmounts } from "./decimal";
+
+/** A public transfer points at its encrypted memo with this reserved
+ * marker. Recognize the exact nonzero u64 spelling used by the plugin,
+ * never partial text. The history view handles opening the memo. */
+export function isMemoReference(memo: string) {
+    const prefix = "🔒 memo #";
+    if (!memo.startsWith(prefix)) return false;
+    const tag = tagOf(memo.slice(prefix.length));
+    return tag !== undefined && tag !== NO_TAG;
+}
+
+export const pendingMemo = (memo: string) => isMemoReference(memo) ? "Encrypted memo" : memo;
 
 export const tokenOf = (wallet: Wallet, tokenId: number) =>
     wallet.tokens.find((t) => t.id === tokenId);

@@ -3,6 +3,7 @@ import { run } from "./spec";
 import "./approve/ask.test";
 import "./approve/main.test";
 import "./components/balance-groups.test";
+import "./components/confidential.test";
 import "./components/info.test";
 import "./components/token-name-field.test";
 import "./hooks/use-history.test";

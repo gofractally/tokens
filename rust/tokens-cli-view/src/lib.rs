@@ -20,6 +20,8 @@
 //! facts).
 
 mod draw;
+#[cfg(feature = "confidential")]
+mod confidential;
 pub use draw::icon_text;
 
 use psibase_client_plugin::term::{self, view::ApiHandler as ViewHandler, Key, Mouse, Screen};
@@ -163,6 +165,8 @@ pub enum Mode {
     Command(String),
     /// A token's details.
     Token(api::TokenInfo),
+    #[cfg(feature = "confidential")]
+    Confidential(Box<confidential::Panel>),
     /// Another app's request that the user decides here: the client
     /// brought this view forward for it (or the user opened it from the
     /// Permissions screen). The whole screen is this.
@@ -492,16 +496,13 @@ async fn load_of_token() -> Result<()> {
     let watcher = HELD.with(Watcher::clone);
     watcher
         .run(|| async {
-            let Some(token) = with(|w| match &w.mode {
-                Mode::Token(token) => Some(token.id),
-                _ => None,
-            }) else {
+            let Some(token) = with(|w| w.open_token()) else {
                 return Ok(());
             };
             let groups = plugin().groups(token, None, 0).await?;
             with(|w| {
                 // (Answered for the token that is open still.)
-                if matches!(&w.mode, Mode::Token(open) if open.id == token)
+                if w.open_token() == Some(token)
                     || w.back.as_ref().is_some_and(|open| open.id == token)
                 {
                     w.groups = Some(groups);
@@ -742,6 +743,8 @@ enum Act {
     /// A command line, as typed.
     Line(String),
     Details(u32),
+    #[cfg(feature = "confidential")]
+    Private(u32, confidential::Intent),
     /// A form to open for a draft (the plugin says what it asks).
     Form(api::Draft),
     /// The form that is open is asked again: what was typed has problems
@@ -1136,6 +1139,8 @@ async fn run(act: Act) {
 async fn run_act(act: Act) {
     match act {
         Act::Nothing => redraw(),
+        #[cfg(feature = "confidential")]
+        Act::Private(token, intent) => confidential::run(token, intent).await,
         Act::Quit => term::client().quit(),
         Act::Show(tab) => show(tab).await,
         Act::More => {
@@ -1409,7 +1414,10 @@ pub fn action_keys(actions: &[api::RowAction], reserved: &str) -> Vec<char> {
 pub const RESERVED: &str = "qjk";
 /// And on a token's screen, whose own keys these are (send, deposit,
 /// withdraw, burn, accept, ask, reject, its facts).
+#[cfg(not(feature = "confidential"))]
 pub const TOKEN_RESERVED: &str = "qsdwbakri";
+#[cfg(feature = "confidential")]
+pub const TOKEN_RESERVED: &str = "qsdwbakrip";
 
 fn act_of(action: &api::RowAction) -> Act {
     if action.form {
@@ -1420,6 +1428,15 @@ fn act_of(action: &api::RowAction) -> Act {
 }
 
 impl Wallet {
+    fn open_token(&self) -> Option<u32> {
+        match &self.mode {
+            Mode::Token(token) => Some(token.id),
+            #[cfg(feature = "confidential")]
+            Mode::Confidential(panel) => Some(panel.token.id),
+            _ => None,
+        }
+    }
+
     /// The rows of the token that is open, in the order they are drawn
     /// and stepped through: the user's own (the balance, then its
     /// sub-accounts; the balance alone where there is none), what is held
@@ -1511,6 +1528,14 @@ impl Wallet {
     fn on_key(&mut self, key: &Key) -> Act {
         let code = key.code.as_str();
         match &mut self.mode {
+            #[cfg(feature = "confidential")]
+            Mode::Confidential(panel) => {
+                if code == "Esc" && panel.edit.is_none() {
+                    self.mode = Mode::Token(panel.token.clone());
+                    return Act::Nothing;
+                }
+                panel.key(key, self.busy)
+            }
             Mode::Form(ticket) => {
                 if ticket.form.fields.is_empty() {
                     // Nothing to fill in: Enter does it, Esc does not.
@@ -1696,6 +1721,11 @@ impl Wallet {
                     }
                     "i" => {
                         self.facts = true;
+                        return Act::Nothing;
+                    }
+                    #[cfg(feature = "confidential")]
+                    "p" if confidential::available(&token) && !self.busy => {
+                        self.mode = Mode::Confidential(Box::new(confidential::Panel::open(token)));
                         return Act::Nothing;
                     }
                     "s" => Act::Form(of(api::draft::SEND)),
@@ -1928,6 +1958,10 @@ impl Wallet {
             (Mode::Asking(approval), _) if approval.request.what == api::what::PAYMENT => "a approve once   f approve and allow in future   d decline",
             (Mode::Asking(_), _) => "a allow   d decline",
             (Mode::Token(_), _) if self.facts => "Esc back to its balances",
+            #[cfg(feature = "confidential")]
+            (Mode::Confidential(panel), _) => panel.hint(),
+            #[cfg(feature = "confidential")]
+            (Mode::Token(token), _) if confidential::available(token) => "↑↓ rows   p confidential   s send publicly   d deposit   w withdraw   b burn   a accept deposits   k ask first   r reject   i facts   Esc back",
             (Mode::Token(_), _) => "↑↓ rows (a row's keys are on the line below)   s send  d deposit  w withdraw  b burn  a accept deposits  k ask first  r reject  i facts  Esc back",
             (_, Tab::Balances) => "1-7 screens   ↑↓ move   Enter token   s send   : command   q quit",
             (_, Tab::Waiting) => "1-7 screens   ↑↓ move   a accept   d decline   c take back   q quit",
@@ -2085,7 +2119,7 @@ impl ViewHandler for View {
 /// Something of the token that is open changed: its groups are read again
 /// (they are read at a block and are not kept current by the plugin).
 async fn token_changed_under() -> Result<()> {
-    if with(|w| matches!(w.mode, Mode::Token(_))) {
+    if with(|w| w.open_token().is_some()) {
         load_of_token().await?;
         redraw();
     }

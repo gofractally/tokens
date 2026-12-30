@@ -50,6 +50,39 @@ beforeEach(() => {
 });
 
 describe("the wallet's live query", () => {
+    it("shares a sensitive query and discards the answer immediately when hidden", () => {
+        const open = () => watchLive("private", walletQuery, {}, "alice", () => {}, true);
+        const first = open();
+        const again = open();
+        expect(lib.opened).toHaveLength(1);
+        lib.opened[0].onItem(item("wallet.answer"));
+        expect(first.read().data?.user).toBe("alice");
+        first.stop();
+        expect(lib.opened[0].stopped).toBe(false);
+        again.stop();
+        expect(lib.opened[0].stopped).toBe(true);
+        expect(lib.sessions.size).toBe(0);
+        lib.opened[0].onItem(item("wallet.answer"));
+        expect(first.read().data).toBeUndefined();
+        const next = open();
+        expect(lib.opened).toHaveLength(2);
+        expect(next.read().data).toBeUndefined();
+        next.stop();
+    });
+
+    it("ignores responses queued before a change of session", () => {
+        const watch = watchLive("private", walletQuery, {}, "alice", () => {}, true);
+        lib.opened[0].onItem(item("wallet.answer"));
+        for (const session of [...lib.sessions]) session();
+        expect(lib.opened[0].stopped).toBe(true);
+        lib.opened[0].onItem(item("wallet.answer", 51));
+        expect(watch.read().data).toBeUndefined();
+        lib.opened[1].onItem(item("wallet.answer", 52));
+        lib.opened[0].onEnd!("old session stopped");
+        expect(watch.read().block).toBe(52);
+        watch.stop();
+    });
+
     it("asks with the bytes the plugin's own test made for the page's query file", () => {
         const watch = watchWallet("alice");
         expect(lib.opened).toHaveLength(1);

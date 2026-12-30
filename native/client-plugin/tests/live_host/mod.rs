@@ -397,7 +397,7 @@ fn file(sent: Vec<Envelope>) {
 }
 
 /// What the plugin sent with `method`, taken.
-fn take(method: &str) -> Vec<Envelope> {
+pub(crate) fn take(method: &str) -> Vec<Envelope> {
     settle();
     OUT.with(|o| {
         let mut out = o.borrow_mut();
@@ -450,7 +450,7 @@ pub fn table_gets(table: &str) -> u32 {
 pub fn start() -> u64 {
     broker::reset();
     played::reset();
-    broker::login(plugin, "alice", "tokens", "c0ffee");
+    broker::login(plugin, "alice", "tokens", "c0ffee0000000000000000000000000000000000000000000000000000000000");
     resubscribed()
 }
 
@@ -459,7 +459,7 @@ pub fn start() -> u64 {
 pub fn start_signed_out() {
     broker::reset();
     played::reset();
-    broker::login(plugin, "", "tokens", "c0ffee");
+    broker::login(plugin, "", "tokens", "c0ffee0000000000000000000000000000000000000000000000000000000000");
     settle();
 }
 
@@ -473,7 +473,7 @@ pub fn kept_before(table: &str, key: Vec<u8>, row: Vec<u8>) {
 pub fn start_as(user: &str) -> u64 {
     broker::reset();
     played::reset();
-    broker::login(plugin, user, "tokens", "c0ffee");
+    broker::login(plugin, user, "tokens", "c0ffee0000000000000000000000000000000000000000000000000000000000");
     resubscribed()
 }
 

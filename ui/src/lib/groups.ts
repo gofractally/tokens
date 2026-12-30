@@ -67,10 +67,11 @@ const zAddress = z.object({
 /**
  * What does a row's action: the plugin's own record, handed back to it as
  * it came (`form`, `place`) with what the user typed written into the
- * members a form's fields name. The page reads `kind` and `option` only
- * to know what was done afterwards.
+ * members a form's fields name. A claim never adds a second public
+ * memo, even with a draft from an older plugin.
  */
-const zDraft = z.object({ kind: z.string(), option: z.string() }).passthrough();
+const zDraft = z.object({ kind: z.string(), option: z.string() }).passthrough()
+    .transform((draft) => draft.kind === "accept" ? { ...draft, memo: "" } : draft);
 export type Draft = z.infer<typeof zDraft>;
 
 const zRowAction = z.object({
@@ -199,7 +200,9 @@ export const zForm = z.object({
     ready: z.boolean(),
     draft: zDraft,
     names: z.array(z.string()),
-});
+}).transform((form) => form.draft.kind === "accept"
+    ? { ...form, fields: form.fields.filter((field) => field.name !== "memo") }
+    : form);
 export type Form = z.infer<typeof zForm>;
 
 /** What a command did, in the plugin's words. */

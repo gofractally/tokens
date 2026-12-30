@@ -11,7 +11,7 @@ const { afterEach, describe, expect, it } = suite("components/balance-groups");
 
 import { iconOf } from "../../ui/src/lib/host";
 import type { Wallet } from "../../ui/src/lib/schemas";
-import { iconShownFor } from "../../ui/src/lib/wallet";
+import { iconShownFor, pendingMemo } from "../../ui/src/lib/wallet";
 import { piecesOf, rowsOf, withTyped, zForm, zGroups, zPluginToken } from "../../ui/src/lib/groups";
 import { type TokenList, tokensOf, zTokenList } from "../../ui/src/lib/token-list";
 import { BalanceGroups, GroupNotes, GroupTitle } from "../../ui/src/components/balance-groups";
@@ -121,6 +121,21 @@ describe("one token's balances in three groups, as the plugin answers them", () 
             );
         },
     );
+
+    it("hides memo references in both the waiting row name and its expanded text", () => {
+        const record = JSON.parse(JSON.stringify(GROUPS[0].groups));
+        const row = record.held_for_you.rows[0];
+        row.memo = "🔒 memo #18446744073709551615";
+        row.name = "🔒 memo #1844674407… · waiting";
+        const html = drawn(record, "all");
+        expect(html).not.toContain("🔒 memo #");
+        expect(html).toContain("Encrypted memo · waiting");
+        expect(html).toContain("“Encrypted memo”");
+        expect(pendingMemo("🔒 memo #1")).toBe("Encrypted memo");
+        for (const text of ["Lunch", "🔒 memo #0", "🔒 memo #05", "🔒 memo #18446744073709551616", "See 🔒 memo #2"]) {
+            expect(pendingMemo(text)).toBe(text);
+        }
+    });
 
     it("is the layout that was approved: three groups, each a table of its rows", () => {
         const first = GROUPS[0];
@@ -581,6 +596,25 @@ describe("the person's list of tokens, as the plugin answers it", () => {
 });
 
 describe("what a row's action asks, as the plugin lays it out", () => {
+    it("claims without a new memo, keeping the original confirmation and terms", () => {
+        const base = {
+            title: "Review transfer", note: "Review the terms", caution: "Check issuer", problem: "",
+            doing: "Claiming", done: "Accepted", failed: "Could not claim", ready: true, names: [],
+            fields: [{ name: "memo", label: "Memo", unit: "", value: "", placeholder: "", problem: "", optional: true }],
+        };
+        for (const option of ["claim", "terms"]) {
+            const form = zForm.parse({ ...base, kind: "accept", action: "Claim", draft: { kind: "accept", option, memo: "stale" } });
+            expect(form.fields).toHaveLength(0);
+            expect(form.draft).toMatchObject({ kind: "accept", option, memo: "" });
+            expect(form).toMatchObject({ action: "Claim", note: base.note, caution: base.caution, ready: true });
+        }
+        for (const kind of ["decline", "cancel"]) {
+            const form = zForm.parse({ ...base, kind, action: "Send back", draft: { kind, option: "", memo: "Reason" } });
+            expect(form.fields).toHaveLength(1);
+            expect(form.draft.memo).toBe("Reason");
+        }
+    });
+
     it("reads every form of the cases", () => {
         const forms = (cases.forms as unknown as { name: string; form: unknown }[]).filter((f) =>
             f.name.startsWith("a row's action"),

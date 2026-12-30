@@ -1477,6 +1477,8 @@ pub fn wallet(frame: &mut Frame, w: &Wallet) {
 
     match &w.mode {
         Mode::Form(ticket) => form(frame, body, ticket, w),
+        #[cfg(feature = "confidential")]
+        Mode::Confidential(panel) => panel.draw(frame, body),
         Mode::Token(t) => {
             token(frame, body, w);
             if w.facts {

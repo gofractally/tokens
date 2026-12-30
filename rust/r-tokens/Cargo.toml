@@ -17,3 +17,10 @@ psibase_service = "*"
 serde = "*"
 serde_json = "*"
 psibase_user_workspace_hack = "*"
+
+[features]
+confidential = ["dep:tokens-ct-service", "tokens/confidential"]
+
+[dependencies.tokens-ct-service]
+path = "../confidential/service"
+optional = true

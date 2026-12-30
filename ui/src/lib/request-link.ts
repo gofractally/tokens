@@ -1,5 +1,8 @@
 // A payment request is a link to the payer's own wallet with the transfer
 // filled in: /send?to=<account>&token=<id>&amount=<decimal>&memo=<text>.
+// A private destination carries only the token and private:<account>.
+// The marker travels with the name so that even an older wallet cannot
+// mistake the destination for a public account.
 // A link names the token by its number, which never changes.
 // Nothing about it is on chain, and it is the only place this app puts
 // anything in an address.
@@ -14,6 +17,38 @@ export type PaymentRequest = {
 };
 
 const ACCOUNT = accountNamePattern;
+const PRIVATE = "private:";
+
+export function privateAddress(account: string): string {
+    if (!ACCOUNT.test(account)) throw new Error("Invalid receiving account.");
+    return PRIVATE + account;
+}
+
+/** A wallet destination, never an account spelling or a bridge address. */
+export function privateAccount(text: string): string | undefined {
+    if (!text.startsWith(PRIVATE)) return undefined;
+    const account = text.slice(PRIVATE.length);
+    return ACCOUNT.test(account) ? account : undefined;
+}
+
+function tokenNumber(token: string | null): number | undefined {
+    if (token && /^[1-9]\d{0,9}$/.test(token) && Number(token) <= 0xffffffff)
+        return Number(token);
+    return undefined;
+}
+
+/** An omitted destination leaves the form open. A broken or ambiguous
+ * destination must never open a public transfer by accident. */
+export function invalidDestination(params: URLSearchParams): boolean {
+    const destinations = params.getAll("to");
+    if (!destinations.length) return false;
+    if (destinations.length !== 1) return true;
+    const [to] = destinations;
+    if (ACCOUNT.test(to)) return false;
+    return !privateAccount(to) || params.getAll("token").length !== 1 ||
+        tokenNumber(params.get("token")) === undefined;
+}
+
 // An amount as a person writes one. The digits before the point may be
 // left out (".1"); those after it may not ("1.").
 const DECIMAL = /^(?:\d{1,20}(?:\.\d{1,18})?|\.\d{1,18})$/;
@@ -27,8 +62,12 @@ export function buildRequestLink(origin: string, request: PaymentRequest) {
     const params = new URLSearchParams();
     if (request.to) params.set("to", request.to);
     if (request.token) params.set("token", String(request.token));
-    if (request.amount) params.set("amount", request.amount);
-    if (request.memo) params.set("memo", request.memo);
+    if (request.to?.startsWith(PRIVATE)) {
+        if (invalidDestination(params)) throw new Error("Invalid payment destination.");
+    } else {
+        if (request.amount) params.set("amount", request.amount);
+        if (request.memo) params.set("memo", request.memo);
+    }
     return `${origin}/send?${params}`;
 }
 
@@ -40,11 +79,12 @@ export function buildRequestLink(origin: string, request: PaymentRequest) {
 export function parseRequest(params: URLSearchParams): PaymentRequest {
     const request: PaymentRequest = {};
     const to = params.get("to");
+    const token = tokenNumber(params.get("token"));
+    if (params.getAll("to").length > 1) return {};
+    if (to?.startsWith(PRIVATE))
+        return invalidDestination(params) ? {} : { to, token };
     if (to && ACCOUNT.test(to)) request.to = to;
-    const token = params.get("token");
-    if (token && /^[1-9]\d{0,9}$/.test(token) && Number(token) <= 0xffffffff) {
-        request.token = Number(token);
-    }
+    if (token !== undefined) request.token = token;
     const amount = params.get("amount");
     const written = decimal(amount);
     if (written) request.amount = written;
@@ -87,7 +127,8 @@ export function parseInvoice(
     root: string,
 ): { invoice: Invoice } | { problem: string } {
     const asked = parseRequest(params);
-    if (!asked.to) return { problem: "It does not say who is to be paid." };
+    if (!asked.to || !ACCOUNT.test(asked.to))
+        return { problem: "It does not say who is to be paid." };
     if (asked.token === undefined)
         return { problem: "It does not say which token." };
     if (!asked.amount || !/[1-9]/.test(asked.amount))

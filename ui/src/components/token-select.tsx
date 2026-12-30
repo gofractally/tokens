@@ -17,7 +17,9 @@ interface Props {
     id?: string;
     wallet: Wallet;
     /** The tokens to choose among; the user's listed tokens if not given. */
-    balances?: Balance[];
+    balances?: Pick<Balance, "tokenId" | "amount" | "accepted">[];
+    /** Public amounts are misleading when sending from a private balance. */
+    showAmounts?: boolean;
     value: number | undefined;
     onChange: (tokenId: number | undefined) => void;
     /** A first choice that stands for no token ("All tokens"). */
@@ -32,6 +34,7 @@ export const TokenSelect = ({
     id,
     wallet,
     balances = listedBalances(wallet),
+    showAmounts = true,
     value,
     onChange,
     noneLabel,
@@ -63,9 +66,11 @@ export const TokenSelect = ({
                             className="size-5 text-[9px]"
                         />
                         {tokenName(b.tokenId)}
-                        <span className="text-muted-foreground">
-                            {formatAmount(b.amount)}
-                        </span>
+                        {showAmounts && (
+                            <span className="text-muted-foreground">
+                                {formatAmount(b.amount)}
+                            </span>
+                        )}
                     </span>
                 </SelectItem>
             ))}

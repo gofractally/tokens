@@ -1770,3 +1770,111 @@ fn the_issuers_screen_gives_up_taking_back_and_never_turns_it_off() {
         "the screen says why"
     );
 }
+
+#[cfg(feature = "confidential")]
+fn private_update(request: &Envelope, user: &str, funds: &api::CtBalance) -> String {
+    let data = psio::to_pssz(&(Some(user.to_string()), Some(Some(funds.clone()))));
+    let mut answer = vec![0];
+    answer.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    answer.extend_from_slice(&data);
+    answer.extend_from_slice(&psio::to_pssz(&Vec::<psio::graphql::FieldError>::new()));
+    let item = psibase_client_plugin::live::Live {
+        block: 44,
+        pending: false,
+        followed: true,
+        answer,
+    };
+    client::reply(
+        view,
+        request.request,
+        psibase_client_plugin::envelope::NEXT,
+        psio::to_pssz(&item),
+    );
+    let (screen, asked) = sent();
+    assert!(asked.is_empty());
+    screen.unwrap()
+}
+
+#[cfg(feature = "confidential")]
+#[test]
+fn confidential_funds_follow_the_account_only_until_hidden() {
+    let mut listed = balance(7, "silver", "4.0000");
+    listed.token.unrecallable = true;
+    listed.token.unfreezable = true;
+    listed.token.uncancellable = true;
+    open_with(WIDE, &home(), vec![listed.clone()], false);
+    let public = open_token(&listed.token, &api::Groups::default());
+    assert!(!public.contains("Confidential"));
+    let (_, asked) = key("p");
+    assert_eq!(asked.len(), 1);
+    let watch = &asked[0];
+    assert_eq!(watch.method, "live");
+    let funds = api::CtBalance {
+        amount: "8.7432".into(),
+        enabled: true,
+        incoming: vec![api::CtPayment {
+            other: "bob".into(),
+            id: u64::MAX,
+            amount: "1.7000".into(),
+            valid: true,
+        }],
+        ..api::CtBalance::default()
+    };
+    let first = private_update(watch, "alice", &funds);
+    assert!(
+        first.contains("8.7432") && first.contains("@bob"),
+        "{first}"
+    );
+    let (_, act) = key("a");
+    assert_eq!(act[0].method, "ct_accept");
+    let args: args::ct_accept = psio::from_pssz(&act[0].body).unwrap();
+    assert_eq!((args.token, args.id), (7, u64::MAX));
+    let (confirmed, _) = reply(&act[0], &receipt("Do not display 1.7000 in a receipt"));
+    assert!(!confirmed.unwrap().contains("Do not display"));
+    let mut after = funds.clone();
+    after.incoming.clear();
+    after.amount = "10.4432".into();
+    let new = private_update(watch, "alice", &after);
+    assert!(new.contains("10.4432") && !new.contains("@bob"));
+    let switched = private_update(watch, "carol", &funds);
+    assert!(!switched.contains("10.4432") && !switched.contains("8.7432"));
+    assert!(key("s").1.is_empty());
+    let (hidden, _) = key("Esc");
+    assert!(!hidden.unwrap().contains("Confidential"));
+}
+
+#[cfg(feature = "confidential")]
+#[test]
+fn confidential_transfer_uses_only_the_wallet_plugin_and_never_the_public_send_form() {
+    let mut listed = balance(7, "silver", "4.0000");
+    listed.token.unrecallable = true;
+    listed.token.unfreezable = true;
+    listed.token.uncancellable = true;
+    open_with(WIDE, &home(), vec![listed.clone()], false);
+    open_token(&listed.token, &api::Groups::default());
+    let (_, asked) = key("p");
+    private_update(
+        &asked[0],
+        "alice",
+        &api::CtBalance {
+            amount: "8.7432".into(),
+            enabled: true,
+            ..api::CtBalance::default()
+        },
+    );
+    for code in ["s", "b", "o", "b", "Enter", "1", ".", "2", "3"] {
+        assert!(key(code).1.is_empty());
+    }
+    let (_, requests) = key("Enter");
+    assert_eq!(requests.len(), 1);
+    assert_eq!(requests[0].method, "ct_send");
+    let args: args::ct_send = psio::from_pssz(&requests[0].body).unwrap();
+    assert_eq!(args.token, 7);
+    assert_eq!(args.to, "bob");
+    assert_eq!(args.amount, "1.23");
+    assert!(key("Enter").1.is_empty());
+    reply(&requests[0], &receipt("Sent"));
+    let (hidden, _) = key("Esc");
+    let screen = hidden.unwrap();
+    assert!(!screen.contains("1.23") && !screen.contains("8.7432"));
+}

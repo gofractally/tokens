@@ -1214,6 +1214,51 @@ pub struct Request {
     pub kind: String,
 }
 
+/// An outstanding confidential escrow. A damaged envelope can still be declined.
+#[derive(
+    Debug,
+    Clone,
+    Default,
+    PartialEq,
+    Eq,
+    PsszPack,
+    PsszUnpack,
+    ToPsszSchema,
+    JsonText,
+    GraphqlObject,
+)]
+pub struct CtPayment {
+    /// Unique escrow number.
+    pub id: u64,
+    /// Counterparty account.
+    pub other: String,
+    /// Verified decimal quantity, empty if unavailable.
+    pub amount: String,
+    /// Whether the opening matches the commitment.
+    pub valid: bool,
+}
+
+/// The signed-in user's private balance and the first page of each queue.
+#[derive(
+    Debug,
+    Clone,
+    Default,
+    PartialEq,
+    Eq,
+    PsszPack,
+    PsszUnpack,
+    ToPsszSchema,
+    JsonText,
+    GraphqlObject,
+)]
+pub struct CtBalance {
+    pub enabled: bool,
+    pub amount: String,
+    pub incoming: Vec<CtPayment>,
+    pub outgoing: Vec<CtPayment>,
+    pub returns: Vec<CtPayment>,
+}
+
 /// What a command answers when its transaction WAS APPLIED. A command
 /// that was not applied answers a failure, never a receipt. (The few
 /// commands of a draft that need no transaction, `watch`, `allow`,
@@ -3250,9 +3295,36 @@ interface! {
         /// may call.
         fn liveness() -> Liveness;
 
+        /// Read and verify the encrypted balance and outstanding offers. Own view only.
+        fn ct_balance(token: u32) -> CtBalance;
+        /// Register the wallet's confidential receive key for a token.
+        fn ct_enable(token: u32) -> Receipt;
+        /// Ask Contacts to present the signed-in user's selector.
+        fn pick_contact() -> String;
+        /// Sealed personal annotation. This never posts to the token ledger.
+        fn transfer_note(token: u32, seq: u64) -> String;
+        /// Save one synced annotation or clear it with an empty string.
+        fn set_transfer_note(token: u32, seq: u64, note: String) -> bool;
+        /// Lock a public amount and credit this wallet privately.
+        fn ct_deposit(token: u32, amount: String, memo: String, public_memo: bool) -> Receipt;
+        /// Return an amount to the public wallet.
+        fn ct_withdraw(token: u32, amount: String, memo: String, public_memo: bool) -> Receipt;
+        /// Make a confidential offer to a registered account.
+        fn ct_send(token: u32, to: String, amount: String, memo: String, public_memo: bool) -> Receipt;
+        /// Credit an incoming payment.
+        fn ct_accept(token: u32, id: u64) -> Receipt;
+        /// Release an incoming payment to its sender.
+        fn ct_decline(token: u32, id: u64) -> Receipt;
+        /// Cancel an unaccepted payment and recover its value.
+        fn ct_cancel(token: u32, id: u64) -> Receipt;
+        /// Recover a declined payment.
+        fn ct_reclaim(token: u32, id: u64) -> Receipt;
+
         // ---- commands: one transaction each ----
         /// Sends `amount` of `token` from the user's balance to the
-        /// balance of the account `to`, with `memo`. One action:
+        /// balance of the account `to`. The memo is encrypted for both
+        /// parties unless `public_memo` is true. An encrypted memo
+        /// adds a sealed record to the same transaction as the transfer.
         /// `transfer(token, {user, user, 0}, {to, to, 0}, amount, memo,
         /// no data, flags, terms 0)`; `flags` is 2 (wait) where
         /// `require_ack` is set, else 0. Whether it lands or waits is the
@@ -3262,16 +3334,15 @@ interface! {
         /// `require_ack` is set; it fails where the receiver rejects the
         /// token. `to` that is no account name is refused with `Not an
         /// account name: <to>`. Own view, signed in.
-        fn send(token: u32, to: String, amount: String, memo: String, require_ack: bool) -> Receipt;
+        fn send(token: u32, to: String, amount: String, memo: String, require_ack: bool, public_memo: bool) -> Receipt;
         /// THE RECEIVER ACCEPTS a transfer that waits for them: all of it
         /// moves into the user's balance. `creditor`: who sent it. `tag`:
-        /// the transfer's tag (`PendingTransfer::tag`). `memo`: what the
-        /// user says with it (empty for nothing).
+        /// the transfer's tag (`PendingTransfer::tag`).
         ///
         /// Each of these three (`accept`, `decline`, `cancel`) is a
         /// transfer of its own, out of the waiting transfer's temporary
-        /// escrow, with the `memo` of whoever makes it: it is kept in
-        /// both accounts' history beside what the sender said. Here:
+        /// escrow. Acceptance has no memo. Personal notes use
+        /// set_transfer_note and never travel with this transaction.
         /// `transfer(token, {creditor, user, 1, tag}, {user, user, 0},
         /// the whole amount, memo, no data, 0, 0)`.
         /// (Where the user has not accepted the token itself, the
@@ -3283,9 +3354,9 @@ interface! {
         /// `no such transfer is waiting (it may have been accepted or
         /// taken back)`. A tag of 0: `Query failed: not a waiting
         /// transfer`. Own view, signed in.
-        fn accept(token: u32, creditor: String, tag: u64, memo: String) -> Receipt;
+        fn accept(token: u32, creditor: String, tag: u64) -> Receipt;
         /// THE RECEIVER SENDS BACK a transfer that waits for them: all of
-        /// it goes to its sender's balance. Arguments as `accept`. One
+        /// it goes to its sender's balance. Arguments as `accept`, plus a public memo. One
         /// action: `transfer(token, {creditor, user, 1, tag}, {creditor,
         /// creditor, 0}, the whole amount, memo, no data, 0, 0)`.
         /// Refusals as `accept`. Own view, signed in.

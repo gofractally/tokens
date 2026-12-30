@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Info } from "./info";
 import { piecesOf } from "../lib/groups";
+import { isMemoReference, pendingMemo } from "../lib/wallet";
 
 import { cn } from "../../shared/lib/utils";
 import { Button } from "../../shared/shadcn/ui/button";
@@ -117,7 +118,7 @@ const Opened = ({ row, handlers }: { row: GroupRow; handlers: RowHandlers }) => 
         {row.memo !== "" && (
             // As it was written: never a place where an account is marked.
             <div className="text-muted-foreground text-xs" data-testid="waiting-memo">
-                “{row.memo}”
+                “{pendingMemo(row.memo)}”
             </div>
         )}
         <Marks row={row} />
@@ -206,7 +207,8 @@ const Row = ({ row, handlers }: { row: GroupRow; handlers: RowHandlers }) => (
                 className="min-w-0 break-words text-sm font-semibold"
                 data-testid="row-name"
             >
-                {row.name}
+                {/* The short name can also contain a truncated reference. */}
+                {row.what === "waiting" && isMemoReference(row.memo) ? "Encrypted memo · waiting" : row.name}
             </span>
             <span
                 className="text-right text-sm font-semibold tabular-nums"
@@ -351,11 +353,18 @@ export const GroupNotes = ({ groups }: { groups: Groups }) => (
     </>
 );
 
+export type BalanceRows = {
+    yours: ReactNode;
+    heldForYou?: ReactNode;
+    heldByYou?: ReactNode;
+};
+
 export const BalanceGroups = ({
     groups,
     onChange,
     onMore,
     loadingMore,
+    extra,
     ...handlers
 }: {
     groups: Groups;
@@ -364,6 +373,8 @@ export const BalanceGroups = ({
     /** Reads more rows of the lists that go on. */
     onMore?: () => void;
     loadingMore?: boolean;
+    /** Rows with separately revealed amounts are never added to public totals. */
+    extra?: BalanceRows;
 } & RowHandlers) => {
     const { balance, yours } = groups;
     // The user's own balance is the group's own line where it has no
@@ -379,9 +390,9 @@ export const BalanceGroups = ({
                 <Heading group={yours} large>
                     <b
                         className="text-3xl tracking-tight"
-                        data-testid={alone ? "token-balance" : "group-total"}
                     >
-                        {yours.total}
+                        {extra && <span className="text-muted-foreground mr-2 text-xs font-normal tracking-normal">Public</span>}
+                        <span data-testid={alone ? "token-balance" : "group-total"}>{yours.total}</span>
                     </b>
                 </Heading>
                 {groups.to_claim !== "" && (
@@ -429,11 +440,15 @@ export const BalanceGroups = ({
                     </div>
                 )}
                 <Rows group={yours} handlers={handlers} />
+                {extra?.yours}
             </section>
-            {[groups.held_for_you, groups.held_by_you].map((group) => (
+            {([ [groups.held_for_you, extra?.heldForYou], [groups.held_by_you, extra?.heldByYou] ] as const).map(([group, payments]) => (
                 <section key={group.id} data-testid="group" data-group={group.id}>
-                    <Heading group={group} />
-                    <Rows group={group} handlers={handlers} />
+                    <Heading group={group}>
+                        {payments ? <><span className="text-muted-foreground mr-2 text-xs">Public</span><b data-testid="group-total">{group.total}</b></> : undefined}
+                    </Heading>
+                    {(!payments || group.rows.length > 0) && <Rows group={group} handlers={handlers} />}
+                    {payments}
                 </section>
             ))}
             {groups.more !== "" && (

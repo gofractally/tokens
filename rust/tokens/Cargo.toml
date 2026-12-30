@@ -18,3 +18,12 @@ async_graphql = "*"
 serde = "*"
 serde_json = "*"
 psibase_user_workspace_hack = "*"
+
+[features]
+confidential = []
+
+[dependencies.tokens-ct-service]
+path = "../confidential/service"
+
+[dependencies.tokens-ct-ledger]
+path = "../confidential/ledger"

@@ -1,0 +1,21 @@
+[package]
+name = "tokens-ct-service"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+psio.workspace = true
+psibase.workspace = true
+psibase_macros.workspace = true
+psibase_service.workspace = true
+serde.workspace = true
+tokens-ct-ledger.workspace = true
+commitment-proof.workspace = true
+
+[dev-dependencies]
+commitment-proof = { workspace = true, features = ["prover"] }
+tokens-confidential-pkg = { path = ".." }
+tokens = { path = "../../service" }
+tokens-pkg = { path = "../.." }
+verify-range-pkg = { path = "../../../VerifyRange" }
+psio-pql-macros = { path = "../../../../../external/psio/rust/psio-pql-macros" }

@@ -110,6 +110,8 @@ thread_local! {
     /// How many times something of the chain, or of what the user keeps,
     /// was said to have changed.
     static DATA: Cell<u64> = const { Cell::new(0) };
+    #[cfg(feature = "confidential")]
+    static PRIVATE: Cell<u64> = const { Cell::new(0) };
     /// How many times the wallet took a movement that names the user (or
     /// read its view anew): when the newest page of a history may be
     /// another.
@@ -130,6 +132,12 @@ thread_local! {
 /// that select it, and nothing else is: it is no change of the chain's.
 pub fn announce_own_list() {
     let _ = OWN_LIST.try_with(|n| n.set(n.get() + 1));
+    let _ = CHANGED.try_with(Signal::notify_all);
+}
+
+#[cfg(feature = "confidential")]
+pub fn announce_private() {
+    let _ = PRIVATE.try_with(|n| n.set(n.get() + 1));
     let _ = CHANGED.try_with(Signal::notify_all);
 }
 
@@ -268,6 +276,7 @@ pub enum Need {
         token: u32,
         rows: u32,
     },
+    Confidential(u32),
     Token(u32),
     FindToken(String),
     TokenStats(u32),
@@ -290,6 +299,7 @@ pub enum Need {
         token: u32,
         first: u32,
         after: u64,
+        reveal: Option<bool>,
     },
     AddressHistory {
         token: u32,
@@ -320,13 +330,18 @@ impl Need {
     /// nothing it says can have changed.
     fn count(&self) -> u64 {
         match self {
-            // A page of history after an entry: what is older than an
-            // entry stays as it is.
+            // Public history stays immutable. Confidential settlements
+            // can update the status on any currently visible page.
+            #[cfg(feature = "confidential")]
+            Need::History { reveal: Some(_), after, .. } =>
+                PRIVATE.with(Cell::get).wrapping_add(if *after == 0 { moves() } else { 0 }),
             Need::History { after, .. } if *after != 0 => 0,
             Need::History { .. } | Need::AddressHistory { .. } => moves(),
             // (The device's, and changed only by this plugin's own
             // intents: no event of the chain makes it be read again.)
             Need::OwnList(_) => OWN_LIST.with(Cell::get),
+            #[cfg(feature = "confidential")]
+            Need::Confidential(_) => PRIVATE.with(Cell::get),
             _ => data(),
         }
     }
@@ -471,6 +486,7 @@ async fn read(need: &Need, floor: u32) -> Result<Outcome> {
         }
         Need::Figures(first) => kept(connection(wallet.figures(None, Page::first(*first)).await?)),
         Need::Groups { token, rows } => kept(wallet.groups(*token, None, *rows).await?),
+        Need::Confidential(token) => kept(wallet.ct_balance(*token).await?),
         Need::Token(id) => asked(plugin::token_as_of(*id, floor).await?),
         // (What these ask of the node is asked for the block of the
         // change: see the module.)
@@ -501,8 +517,15 @@ async fn read(need: &Need, floor: u32) -> Result<Outcome> {
             token,
             first,
             after,
+            reveal,
         } => match plugin::history_as_of(*token, page(*first, *after), None, floor).await? {
-            AsOf::Taken(rows) => kept(numbered(rows)?),
+            AsOf::Taken(rows) => {
+                #[cfg(feature = "confidential")]
+                let rows = if let Some(show) = reveal {
+                    plugin::combined_history(*token, *after, *first, *show, rows).await?
+                } else { rows };
+                kept(numbered(rows)?)
+            },
             AsOf::Behind => Ok(Outcome::Behind),
         },
         Need::OwnBalance(token) => kept(plugin::own_balance(*token).await?),
@@ -832,12 +855,14 @@ impl Root<'_> {
         token: u32,
         first: u32,
         after: Option<u64>,
+        reveal: Option<bool>,
     ) -> std::result::Result<Option<Connection<api::Activity, u64>>, String> {
         self.own()?;
         self.get(Need::History {
             token,
             first: size(first),
             after: after.unwrap_or_default(),
+            reveal,
         })
     }
 
@@ -1002,6 +1027,13 @@ impl Root<'_> {
         Ok(self
             .get::<own_list::OwnList>(Need::OwnList(pcp::names::kept::me()))?
             .map(|own| tokens.into_iter().map(|token| own.name_of(token)).collect()))
+    }
+
+    /// The signed-in account's confidential balance and waiting payments
+    /// for one token. Only the wallet's own view can read these amounts.
+    fn confidential(&self, token: u32) -> std::result::Result<Option<api::CtBalance>, String> {
+        self.own()?;
+        self.get(Need::Confidential(token))
     }
 }
 

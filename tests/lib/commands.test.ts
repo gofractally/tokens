@@ -14,17 +14,25 @@ import { type AddressArg, commands, ownAddress } from "../../ui/src/lib/commands
 const BIG = "18369338455114121223";
 const NEXT = "18369338455114121224";
 
+describe("invoice payments", () => {
+    it("keeps the memo private by default on the standard send method", () => {
+        expect(commands.send.method).toBe("send");
+        expect(commands.send.args([7, "shop", "1.00", "Order", false])).toEqual({
+            token: 7, to: "shop", amount: "1.00", memo: "Order", require_ack: false, public_memo: false,
+        });
+    });
+});
+
 describe("a tag in a command", () => {
     // FAULT: a tag handed over as a float: the command is then for
     // another address (or for none).
     it("is handed over exactly: a bare number where JavaScript is exact, else its digits", () => {
-        expect(commands.accept.args([7, "bob", BIG, "1.0000", "thanks"])).toEqual({
+        expect(commands.accept.args([7, "bob", BIG])).toEqual({
             token: 7,
             creditor: "bob",
             tag: BIG,
-            memo: "thanks",
         });
-        expect(commands.accept.args([7, "bob", NEXT, "1.0000"])).toMatchObject({ tag: NEXT });
+        expect(commands.accept.args([7, "bob", NEXT])).toMatchObject({ tag: NEXT });
         expect(commands.decline.args([7, "bob", "161", "1.0000"])).toEqual({
             token: 7,
             creditor: "bob",

@@ -86,11 +86,11 @@ export const commands = {
             amount: Decimal,
             memo: string,
             requireAck: boolean,
-        ) => ({ token, to, amount, memo, require_ack: requireAck }),
+            publicMemo = false,
+        ) => ({ token, to, amount, memo, require_ack: requireAck, public_memo: publicMemo }),
     ),
-    // A waiting transfer is settled whole: the amount a page shows with it
-    // is not the plugin's to be told. Each of the three is a transfer of
-    // its own, with the memo of whoever makes it (empty: nothing said).
+    // A waiting transfer is settled whole. Its amount and the sender’s
+    // memo are already part of the payment.
     //
     // THE FIRST PAYMENT OF A TOKEN: where the account has not accepted the
     // token itself, `accept` sends the acceptance of the token and then
@@ -98,13 +98,7 @@ export const commands = {
     // say). A page shows the issuer's terms before it offers this.
     accept: command(
         "accept",
-        (
-            token: TID,
-            creditor: string,
-            tag: Tag,
-            _amount: Decimal,
-            memo: string = "",
-        ) => ({ token, creditor, tag: tagArg(tag), memo }),
+        (token: TID, creditor: string, tag: Tag) => ({ token, creditor, tag: tagArg(tag) }),
     ),
     // EVERY transfer that waits for the account and can be accepted as it
     // is, in ONE transaction (gofractally/psibase#2549): `token` 0 is

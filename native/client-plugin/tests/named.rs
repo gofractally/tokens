@@ -151,6 +151,7 @@ fn the_members_that_are_accounts() {
     assert_eq!(
         accounts,
         [
+            "CtPayment.other",
             "TokenInfo.issuer",
             "PendingTransfer.creditor",
             "PendingTransfer.debitor",

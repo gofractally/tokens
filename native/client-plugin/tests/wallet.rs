@@ -334,6 +334,7 @@ fn a_command_is_a_request_one_transaction_and_its_outcome() {
         "5".to_string(),
         "lunch".to_string(),
         false,
+        true, // explicit public memo
     ));
     broker::request(plugin, VIEW, 11, "send", send);
     let out = sent();
@@ -379,6 +380,7 @@ fn a_command_is_a_request_one_transaction_and_its_outcome() {
         "5".to_string(),
         String::new(),
         false,
+        false,
     ));
     broker::request(plugin, VIEW, 12, "send", send);
     let submit = one(sent(), "submit");
@@ -409,6 +411,7 @@ fn a_command_is_a_request_one_transaction_and_its_outcome() {
         "five".to_string(),
         String::new(),
         false,
+        false,
     ));
     broker::request(plugin, VIEW, 13, "send", send);
     let out = sent();
@@ -431,6 +434,7 @@ fn another_apps_plugin_may_not_give_the_wallets_commands() {
         "mallory".to_string(),
         "5".to_string(),
         String::new(),
+        false,
         false,
     ));
     broker::request(plugin, "shop", 21, "send", send);
@@ -1175,7 +1179,7 @@ fn the_first_payment_of_a_token_is_claimed_with_the_tokens_acceptance_in_one_tra
         format!(r#"{{"data":{{"address":{own},"holder":"none",{CAT}}}}}"#).into_bytes()
     };
     let claim = |request: u64, tag: u64, accepted: bool| -> Vec<String> {
-        let args = psio::to_pssz(&(7u32, "bob".to_string(), tag, "thanks".to_string()));
+        let args = psio::to_pssz(&(7u32, "bob".to_string(), tag));
         broker::request(plugin, VIEW, request, "accept", args);
         // Whether she has accepted the token is asked of the node, by key.
         let asked = one(sent(), "query");
@@ -1353,6 +1357,62 @@ fn asks(
         Err(psio::from_pssz::<String>(&reply.body).unwrap())
     };
     (result, out)
+}
+
+#[test]
+fn only_the_wallet_can_store_a_sealed_annotation_and_it_never_submits_one() {
+    let subscription = start();
+    answer(subscription, 40);
+    let mut store = Store::default();
+    let seq = (1u64 << 62) + 72;
+    let address = psio::to_pssz(&(1u32, seq));
+    let note = "my accounting note";
+    let write = |s: &str| psio::to_pssz(&(1u32, seq, s.to_string()));
+    for (method, body) in [("transfer_note", address.clone()), ("set_transfer_note", write(note))] {
+        let (reply, out) = asks(&mut store, "shop", method, body);
+        assert!(reply.is_err());
+        assert_eq!(out.len(), 1);
+    }
+    for invalid in ["é".repeat(513), "invalid\0text".into()] {
+        let (reply, out) = asks(&mut store, VIEW, "set_transfer_note", write(&invalid));
+        assert!(reply.is_err());
+        assert_eq!(out.len(), 1);
+    }
+
+    broker::request(plugin, VIEW, 801, "set_transfer_note", write(note));
+    let out = sent();
+    assert_eq!(out.len(), 1);
+    let seal = one(out, "app_seal");
+    let input = psio::from_pssz::<args::app_seal>(&seal.body).unwrap();
+    assert_eq!(input.data, note.as_bytes());
+    assert_eq!(input.name, format!("transfer-note.1.{seq}"));
+    let sealed = vec![0x5au8; 80];
+    broker::reply(plugin, seal.request, OK, psio::to_pssz(&sealed));
+    let out = host_serves(&mut store);
+    assert_eq!(out.len(), 1);
+    assert_eq!(out[0].in_reply_to, Some(801));
+    assert_eq!(out[0].method, OK);
+    assert_eq!(store.len(), 1);
+    let ((table, _), row) = store.first_key_value().unwrap();
+    assert_eq!(table, "shared/v1/TransferNotes");
+    assert!(!row.windows(note.len()).any(|w| w == note.as_bytes()));
+    assert!(row.windows(sealed.len()).any(|w| w == sealed));
+
+    broker::request(plugin, VIEW, 802, "transfer_note", address);
+    let out = host_serves(&mut store);
+    assert_eq!(out.len(), 1);
+    let open = one(out, "app_open");
+    let stored = psio::from_pssz::<args::app_open>(&open.body).unwrap();
+    assert_eq!(stored.name, input.name);
+    assert_eq!(stored.sealed, sealed);
+    broker::reply(plugin, open.request, OK, psio::to_pssz(&note.as_bytes().to_vec()));
+    let out = sent();
+    assert_eq!(out.len(), 1);
+    assert_eq!(psio::from_pssz::<String>(&out[0].body).unwrap(), note);
+    let (reply, out) = asks(&mut store, VIEW, "set_transfer_note", write(" "));
+    assert!(reply.is_ok());
+    assert_eq!(out.len(), 1);
+    assert!(store.is_empty());
 }
 
 /// The shop asks alice for a standing permission (2 a payment, 5 in any
@@ -3412,6 +3472,12 @@ fn a_form_says_what_is_wrong_and_place_does_what_a_ready_one_says() {
         "That is your own account."
     );
 
+    // A draft with a private memo cannot fall back to plaintext on a
+    // terminal without a key directory or a chain identity.
+    let failure = call::<api::Receipt>("place", psio::to_pssz(&(draft.clone(),))).unwrap_err();
+    assert!(failure.contains("Unknown network identity"));
+    let draft = api::Draft { memo: String::new(), ..draft };
+
     // Placed: the one transaction of `send`, and a receipt in words.
     broker::request(plugin, VIEW, 31, "place", psio::to_pssz(&(draft.clone(),)));
     let submit = one(sent(), "submit");
@@ -3526,6 +3592,7 @@ fn a_form_says_what_is_wrong_and_place_does_what_a_ready_one_says() {
         "bob".to_string(),
         "five".to_string(),
         String::new(),
+        false,
         false,
     ));
     assert_eq!(

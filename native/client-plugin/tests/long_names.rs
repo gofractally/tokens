@@ -461,6 +461,7 @@ fn send(request: u64, to: &str) {
         "5".to_string(),
         "lunch".to_string(),
         false,
+        true,
     ));
     broker::request(plugin, VIEW, request, "send", send);
 }

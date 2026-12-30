@@ -133,7 +133,7 @@ type Query {
   again when a movement that names the user was taken; a page after
   an entry stays as it was read.
   """
-  history(token: Int!, first: Int!, after: UInt64): ActivityConnectionByUInt64
+  history(token: Int!, first: Int!, after: UInt64, reveal: Boolean): ActivityConnectionByUInt64
   """
   The history of one address of a token the user is a party of: the
   movements in and out of it, newest first, AMONG the newest `first`
@@ -212,6 +212,11 @@ type Query {
   token. It fails with `not-signed-in` if nobody is signed in.
   """
   ownNames(tokens: [Int!]!): [String!]
+  """
+  The signed-in account's confidential balance and waiting payments
+  for one token. Only the wallet's own view can read these amounts.
+  """
+  confidential(token: Int!): CtBalance
 }
 
 """
@@ -1543,4 +1548,25 @@ type ListedToken {
   status: String!
   "The accounts written `@name` in `to_claim`."
   names: [String!]!
+}
+
+"The signed-in user's private balance and the first page of each queue."
+type CtBalance {
+  enabled: Boolean!
+  amount: String!
+  incoming: [CtPayment!]!
+  outgoing: [CtPayment!]!
+  returns: [CtPayment!]!
+}
+
+"An outstanding confidential escrow. A damaged envelope can still be declined."
+type CtPayment {
+  "Unique escrow number."
+  id: UInt64!
+  "Counterparty account."
+  other: String!
+  "Verified decimal quantity, empty if unavailable."
+  amount: String!
+  "Whether the opening matches the commitment."
+  valid: Boolean!
 }

@@ -4,6 +4,8 @@ Use **Tests → Run all** in PsiDE for the browser suites and the 110 Rust ledge
 
 The optional suites here exercise the Rust client, caller permissions, CLI, compatibility component, terms and chain services. Use Python 3.12 or newer, Git and Rustup. The tests use Psinet’s platform revision for the caller transaction API. The [compatibility component](../legacy/README.md) retains its older build revision. The test helper exports the pinned Psibase and PSIO sources for their Cargo manifests, lockfile, host interfaces and support crates. It stages the Tokens code, queries, tests and fixtures from this checkout in a temporary workspace. It leaves your Git checkouts unchanged.
 
+This branch requires the standalone VerifyRange sources, including the client plugin. Set `VERIFY_RANGE` to their absolute path or pass `--verify-range` to the script. The default is the [VerifyRange source bundled for review](../tools/confidential/verify-range/). The full release workflow and the separate proof and reserve tests are in the [confidential guide](../tools/confidential/README.md).
+
 ## Run host tests
 
 From the repository root, use existing Psibase and PSIO Git checkouts that contain the pinned revisions. If PSIO lives at `external/psio` inside Psibase, omit `--psio`. To fetch the revisions into fresh checkouts, run the following commands.
@@ -11,7 +13,7 @@ From the repository root, use existing Psibase and PSIO Git checkouts that conta
 ```sh
 scratch=$(mktemp -d)
 git init -q "$scratch/psibase"
-git -C "$scratch/psibase" fetch --depth 1 https://github.com/gofractally/psibase.git 7bcb9f233ad3e6ac648e6627c89936587731245c
+git -C "$scratch/psibase" fetch --depth 1 https://github.com/gofractally/psibase.git cae8958ca4c7be3f7c32f4cd45cd2516906ecef2
 git init -q "$scratch/psio"
 git -C "$scratch/psio" fetch --depth 1 https://github.com/gofractally/psio.git c9504032f069cdb49c6d6b7f6cf6a7add4a0413d
 ```

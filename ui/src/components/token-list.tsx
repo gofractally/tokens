@@ -12,7 +12,7 @@ import { TokenIcon } from "./token-icon";
 import { useArrange, useTokenList } from "../hooks/use-token-list";
 import { formatAmount } from "../lib/decimal";
 import { draggedTo, moveOf, tokensOf } from "../lib/token-list";
-import { iconShownFor, tokenName } from "../lib/wallet";
+import { iconShownFor, pendingMemo, tokenName } from "../lib/wallet";
 
 import { cn } from "../../shared/lib/utils";
 import { Skeleton } from "../../shared/shadcn/ui/skeleton";
@@ -66,7 +66,7 @@ export const Banner = ({ wallet, user }: { wallet: Wallet; user: string }) => {
                 {newest.creditor} sent you {formatAmount(newest.amount)}{" "}
                 {tokenName(newest.tokenId)}
             </b>
-            {newest.memo && <> · “{newest.memo}”</>}
+            {newest.memo && <> · “{pendingMemo(newest.memo)}”</>}
             <br />
             Tap to accept or decline
             {incoming.length > 1 &&

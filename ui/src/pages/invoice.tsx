@@ -198,7 +198,8 @@ export const InvoicePage = () => {
                                 invoice.to,
                                 amount,
                                 invoice.memo,
-                                false,
+                                false, // No additional acceptance requirement.
+                                false, // The invoice cannot opt into a public memo.
                             ]);
                         }}
                     >

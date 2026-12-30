@@ -2,6 +2,8 @@ scalar AccountNumber
 
 scalar TokenId
 
+scalar Seq
+
 scalar Kind
 
 scalar Tag
@@ -15,8 +17,6 @@ scalar TokenName
 scalar IssuerName
 
 scalar HolderState
-
-scalar Seq
 
 scalar ContentId
 
@@ -45,6 +45,23 @@ scalar Volume
 scalar Day
 
 type Query {
+  """
+  The current encrypted wallet and first 25 pending payments per queue.
+  A nested PSSZ Snapshot is returned only to its owner.
+  """
+  confidential(user: AccountNumber!, token: TokenId!): [Int!]
+  "Public receive key for a registered wallet, empty if absent."
+  confidentialKey(owner: AccountNumber!, token: TokenId!): [Int!]!
+  """
+  A PSSZ page of the caller's private transfers, newest sends first.
+  The optional cursor is the last send sequence on the preceding page.
+  """
+  confidentialHistory(user: AccountNumber!, token: TokenId, before: Seq, first: Int): [Int!]
+  """
+  The authenticated participant's own encrypted copy of a transfer
+  memo. Returns empty for missing records and nonparticipants.
+  """
+  transferMemo(user: AccountNumber!, token: TokenId!, from: AccountNumber!, tag: Seq!): [Int!]
   """
   The rows `user` is the beneficiary of: its own balances, what
   is held for it, and the transfers that wait for it; by token,

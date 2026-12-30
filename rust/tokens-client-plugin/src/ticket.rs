@@ -998,7 +998,7 @@ pub fn form(draft: &Draft, ctx: &Context) -> Form {
                 (kind::ACCEPT, api::claim::CLAIM) => Some((
                     ["Claim", "Claiming", "It is in your balance", "Could not claim"],
                     format!("Claim{amount}"),
-                    format!("{other} holds it for you until you claim it. What you say here is kept with the claim, beside what {other} said."),
+                    format!("{other} holds it for you until you claim it."),
                 )),
                 (kind::ACCEPT, api::claim::TERMS) => {
                     let issuer = ctx.token.as_ref().map(|t| b.names.at(&t.issuer)).unwrap_or_default();
@@ -1006,7 +1006,7 @@ pub fn form(draft: &Draft, ctx: &Context) -> Form {
                         ["Accept token and claim", "Accepting the token and claiming", "It is in your balance", "Could not claim"],
                         format!("Accept {token_name} and claim{}", amount.trim_end_matches(&format!(" {token_name}"))),
                         format!(
-                            "You have not accepted {token_name}. This accepts the token, which is agreeing to the terms of its issuer, {issuer}, and claims what {other} holds for you, in one transaction: both happen or neither. What you say here is kept with the claim."
+                            "You have not accepted {token_name}. This accepts the token, which is agreeing to the terms of its issuer, {issuer}, and claims what {other} holds for you, in one transaction: both happen or neither."
                         ),
                     ))
                 }
@@ -1031,7 +1031,7 @@ pub fn form(draft: &Draft, ctx: &Context) -> Form {
                 );
                 form.title = title;
                 form.note = note;
-                b.memo();
+                if draft.kind != kind::ACCEPT { b.memo(); }
             }
             if draft.kind == kind::ACCEPT
                 && draft.from_now_on

@@ -8,7 +8,7 @@ import { AcceptAll } from "./accept-all";
 import { useCommand } from "../hooks/use-command";
 import { commands } from "../lib/commands";
 import { formatAmount } from "../lib/decimal";
-import { acceptedIn, stateOf, tokenName } from "../lib/wallet";
+import { acceptedIn, pendingMemo, stateOf, tokenName } from "../lib/wallet";
 
 import { Button } from "../../shared/shadcn/ui/button";
 
@@ -53,7 +53,7 @@ const Waiting = ({
                 className="text-muted-foreground mt-0.5 text-xs"
                 data-testid="pending-memo"
             >
-                “{transfer.memo}”
+                “{pendingMemo(transfer.memo)}”
             </div>
         )}
         {transfer.frozen ? (
@@ -272,12 +272,7 @@ export const WaitingForYou = ({
                                     onClick={() => {
                                         if (first)
                                             firstOf.current.add(p.tokenId);
-                                        accept.mutate([
-                                            p.tokenId,
-                                            p.creditor,
-                                            p.tag,
-                                            p.amount,
-                                        ]);
+                                        accept.mutate([p.tokenId, p.creditor, p.tag]);
                                     }}
                                 >
                                     {first

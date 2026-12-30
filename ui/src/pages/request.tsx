@@ -2,10 +2,9 @@ import { useState } from "react";
 import { useLocation } from "../../vendor/react-router-dom.mjs";
 
 import { MemoField, memoTooLong } from "../components/memo-field";
+import { PrivateReceive, PrivateSwitch, useReceivingToken } from "../components/private-receive";
 import { FormScreen } from "../components/screen";
-import { TokenSelect } from "../components/token-select";
 
-import { useFoundToken } from "../hooks/use-tokens";
 import { useWallet } from "../hooks/use-wallet";
 import {
     isZero,
@@ -14,13 +13,6 @@ import {
     plainAmount,
 } from "../lib/decimal";
 import { buildRequestLink } from "../lib/request-link";
-import {
-    TOKEN_NAME_PATTERN,
-    listedBalances,
-    notIssuersToken,
-    tokenName,
-    tokenOf,
-} from "../lib/wallet";
 
 import { CopyButton } from "../../shared/components/copy-button";
 import { Input } from "../../shared/shadcn/ui/input";
@@ -31,51 +23,23 @@ import { Label } from "../../shared/shadcn/ui/label";
  * transfer filled in. Nothing about it is on chain.
  */
 export const Request = () => {
-    const { user, wallet } = useWallet();
+    const { user } = useWallet();
+    return <RequestForm key={user} />;
+};
+
+function RequestForm() {
+    const { user } = useWallet();
+    const [confidential, setConfidential] = useState(false);
     const location = useLocation();
     const preset =
         typeof location.state?.token === "number"
             ? (location.state.token as number)
             : undefined;
 
-    // The list offers the user's own tokens. One chosen on another page
-    // that is not among them (the user has none of it yet) is named in
-    // the field below instead, by its number.
-    const listed =
-        preset !== undefined &&
-        listedBalances(wallet).some((b) => b.tokenId === preset);
-    const [tokenId, setTokenId] = useState<number | undefined>(
-        listed ? preset : undefined,
-    );
-    // A token the user does not hold yet is named by its number or by
-    // what it is called, and looked up: the link carries the number.
-    const [otherToken, setOtherToken] = useState(
-        preset !== undefined && !listed ? `#${preset}` : "",
-    );
-    const other = otherToken.trim();
-    const found = useFoundToken(tokenId === undefined ? other : "");
-    const otherOk = other === "" || TOKEN_NAME_PATTERN.test(other);
+    const { token, info, field, valid: tokenValid } = useReceivingToken("request", confidential, preset);
+    const precision = info?.precision;
     const [amount, setAmount] = useState("");
     const [memo, setMemo] = useState("");
-
-    const token = tokenId ?? (otherOk ? found.data?.id : undefined);
-    const precision =
-        token === undefined
-            ? undefined
-            : (tokenOf(wallet, token)?.precision ?? found.data?.precision);
-    const otherError =
-        tokenId !== undefined || other === ""
-            ? null
-            : !otherOk
-              ? "Enter a token's number, or what it is called, like psi or alice.gold."
-              : found.isError
-                ? (notIssuersToken(found.error) ??
-                  "That token could not be looked up.")
-                : found.data === null
-                  ? "There is no such token."
-                  : null;
-    const looking =
-        tokenId === undefined && other !== "" && otherOk && found.isPending;
 
     // With a token whose decimal places are known, the amount is written
     // as that token writes it; otherwise it goes as typed, and the payer's
@@ -99,10 +63,9 @@ export const Request = () => {
 
     const valid =
         amountError === null &&
-        otherError === null &&
-        !looking &&
+        tokenValid &&
         !memoTooLong(memo);
-    const link = buildRequestLink(window.location.origin, {
+    const link = confidential ? "" : buildRequestLink(window.location.origin, {
         to: user,
         token,
         amount: linkAmount,
@@ -112,42 +75,16 @@ export const Request = () => {
     return (
         <FormScreen
             title="Request"
-            lede="Make a link that opens the payer's wallet with the transfer filled in. Everything you enter here is in the link, readable by whoever you share it with."
+            lede={confidential
+                ? "Share your private address and token. The link contains no amount or memo."
+                : "Make a link that opens the payer's wallet with the transfer filled in. Everything you enter here is in the link, readable by whoever you share it with."}
         >
-                    <div className="space-y-1.5">
-                        <Label htmlFor="request-token">Token</Label>
-                        <TokenSelect
-                            id="request-token"
-                            wallet={wallet}
-                            value={tokenId}
-                            onChange={setTokenId}
-                            noneLabel="Another token, or let them choose"
-                        />
-                        {tokenId === undefined && (
-                            <Input
-                                aria-label="Token name or number"
-                                value={otherToken}
-                                onChange={(e) => setOtherToken(e.target.value)}
-                                placeholder="Token name or number (optional)"
-                                autoComplete="off"
-                                autoCapitalize="none"
-                                spellCheck={false}
-                            />
-                        )}
-                        {otherError && (
-                            <p className="text-destructive text-sm">
-                                {otherError}
-                            </p>
-                        )}
-                        {tokenId === undefined && found.data && otherOk && (
-                            <p
-                                className="text-muted-foreground text-sm"
-                                data-testid="request-token-found"
-                            >
-                                {tokenName(found.data.id)}
-                            </p>
-                        )}
-                    </div>
+            <PrivateSwitch id="request-private" checked={confidential} onChange={setConfidential} />
+            {field}
+            {confidential ? (
+                tokenValid && <PrivateReceive user={user} token={info} />
+            ) : (
+                <>
                     <div className="space-y-1.5">
                         <Label htmlFor="request-amount">
                             Amount (optional)
@@ -193,6 +130,8 @@ export const Request = () => {
                             </p>
                         )}
                     </div>
+                </>
+            )}
         </FormScreen>
     );
-};
+}

@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+: "${PSIDK_HOME:?set PSIDK_HOME to the SDK in pside.lock}"
+export PATH="$PSIDK_HOME:$PATH"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/tokens-web.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/rust/tokens-client-api"
+cp -R ui site tests client-plugin terms profile.json "$tmp/"
+cp -R rust/tokens-client-api/src rust/tokens-client-api/schema.bin "$tmp/rust/tokens-client-api/"
+printf 'account = "tokens"\n[pages]\nentry = "ui/src/main.tsx"\n' > "$tmp/app.toml"
+grep -v '^import "./contract.test";' tests/web.ts > "$tmp/tests/web.ts"
+node -e "const file=process.argv[1]; const spec = require(file); delete spec.worker; delete spec.artifacts; require('node:fs').writeFileSync(file, JSON.stringify(spec))" "$tmp/tests/suite.json"
+psidk lock "$tmp" >/dev/null
+psidk test "$tmp"

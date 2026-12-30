@@ -15,7 +15,8 @@
 // last of them is gone it stays open for a while (`LINGER_MS`), still
 // answered by the plugin: a person who goes to another place of the wallet
 // and comes back is shown what is current at once, as the pages showed
-// what they had read before; then it is let go of.
+// what they had read before; then it is let go of. A sensitive query is
+// closed and its answer discarded as soon as its last reader leaves.
 //
 // AN ACCOUNT'S ANSWER ONLY: every query of a view that shows one account
 // selects `user`, and an answer that names another account is shown to
@@ -74,17 +75,25 @@ const make = <V extends object, D>(
 ): Entry => {
     let stop: (() => void) | undefined;
     let stops: (() => void)[] = [];
+    // A queued reply from a previous session must not restore a closed
+    // balance, or overwrite a fresh reply after the plugin reconnects.
+    let generation = 0;
     const entry: Entry = {
         state: WAITING,
         listeners: new Set(),
         open: () => {
+            const current = ++generation;
             stop?.();
             stop = undefined;
             set(WAITING);
             let plugin;
             try {
                 plugin = walletPlugin();
-                stop = plugin.live(query.request(variables), onItem, (error) => {
+                stop = plugin.live(query.request(variables), (item) => {
+                    if (generation === current) onItem(item);
+                }, (error) => {
+                    if (generation !== current) return;
+                    ++generation;
                     stop = undefined;
                     set({ ...WAITING, error: error || ENDED });
                 });
@@ -99,6 +108,7 @@ const make = <V extends object, D>(
             }
         },
         close: () => {
+            ++generation;
             stop?.();
             stop = undefined;
             stops.forEach((end) => end());
@@ -143,8 +153,9 @@ export const watchLive = <V extends object, D>(
     variables: V,
     user: string | null,
     tell: () => void,
+    sensitive = false,
 ): { read: () => Live<D>; retry: () => void; stop: () => void } => {
-    const key = JSON.stringify([name, user, variables], (_, v: unknown) =>
+    const key = JSON.stringify([name, user, variables, sensitive], (_, v: unknown) =>
         typeof v === "bigint" ? `${v}n` : v,
     );
     // (Watched again: it is not let go of.)
@@ -167,6 +178,12 @@ export const watchLive = <V extends object, D>(
         stop: () => {
             held.listeners.delete(tell);
             if (held.listeners.size === 0 && entries.get(key) === held && !lingering.has(key)) {
+                if (sensitive) {
+                    entries.delete(key);
+                    held.close();
+                    held.state = WAITING;
+                    return;
+                }
                 lingering.set(
                     key,
                     setTimeout(() => {

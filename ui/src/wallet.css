@@ -109,3 +109,38 @@ input[data-form-type="other"]::-webkit-contacts-auto-fill-button {
 @media (prefers-reduced-motion: reduce) {
     .token-coin-turn { transition: none; }
 }
+
+/* A native radio group with one visible focus ring on the selected segment. */
+.memo-visibility label:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+.memo-visibility label:has(input:checked) { background-color: #4f46e5; }
+@media (max-width: 1023px) {
+    .memo-visibility label { min-height: 44px; }
+}
+@media (min-width: 640px) {
+    .send-address { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 359px) {
+    .memo-optional {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: var(--muted-foreground);
+    }
+}
+
+/* The time and actions keep their line as a memo opens. Leave room for
+   the private amount even while it is masked, including in the side pane. */
+[data-testid="history"] { container-type: inline-size; }
+.activity-private-amount { min-width: min(11ch, 40%); }
+.activity-meta { white-space: nowrap; }
+@container (max-width: 32rem) {
+    .activity-meta { flex-wrap: wrap; }
+    .activity-message { flex-basis: 100%; column-gap: 0.25rem; }
+    .activity-divider { display: none; }
+}
+@container (max-width: 22rem) {
+    .activity-meta [data-testid="transfer-note"] span { display: none; }
+}

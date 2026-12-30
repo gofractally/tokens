@@ -41,6 +41,12 @@ export const RUN_BY_ISSUER =
 export const balancesKeptByIssuer = (token: TokenInfo) =>
     (token.proxies & PROXY.read) !== 0;
 
+export const supportsConfidential = (token: Pick<TokenInfo,
+    "cancelled" | "unrecallable" | "unfreezable" | "uncancellable" | "issuerSeesAll" | "mayProxy"
+>) =>
+    token.cancelled === 0 && token.unrecallable && token.unfreezable &&
+    token.uncancellable && !token.issuerSeesAll && token.mayProxy === 0;
+
 /**
  * A cancelled token: nothing of it moves again. `canRemove`: the reader
  * may remove what is left of it (its issuer at once; anyone from the

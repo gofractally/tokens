@@ -53,9 +53,11 @@ export function useLiveQuery<V extends object, D, T>(
      * What the component shows, where several queries in turn show the
      * same thing (a list read with more rows): what was shown stays until
      * the next query's answer is here, and `isFetching` says so meanwhile.
+     * A sensitive query has no fallback or lingering answer.
      */
-    view: string = name,
+    view: string | { sensitive: true } = name,
 ): LiveQuery<T> {
+    const sensitive = typeof view !== "string";
     const key = variables === undefined ? undefined : JSON.stringify([name, user, variables], (_, v: unknown) => (typeof v === "bigint" ? `${v}n` : v));
     const held = useRef<{ key: string | undefined; watch?: ReturnType<typeof watchLive<V, D>> }>({ key: undefined });
     const picker = useRef(pick);
@@ -67,7 +69,7 @@ export function useLiveQuery<V extends object, D, T>(
                 held.current = { key };
                 return () => {};
             }
-            const watch = watchLive(name, query, variables, user, tell);
+            const watch = watchLive(name, query, variables, user, tell, sensitive);
             held.current = { key, watch };
             return () => {
                 watch.stop();
@@ -76,7 +78,7 @@ export function useLiveQuery<V extends object, D, T>(
         },
         // (`key` says the query, its variables and the account.)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [key],
+        [key, sensitive],
     );
     const live = useSyncExternalStore(
         subscribe,
@@ -87,20 +89,20 @@ export function useLiveQuery<V extends object, D, T>(
 
     // What the component shows of the answer, and what it last showed for
     // this query (kept while an answer that came later cannot be shown).
-    const last = useRef<{ view: string; key: string | undefined; value: unknown }>({ view, key: undefined, value: undefined });
+    const last = useRef<{ view: typeof view; key: string | undefined; value: unknown }>({ view, key: undefined, value: undefined });
     const shown = useMemo(() => {
         if (live.data === undefined) return { value: undefined as T | undefined, error: live.error };
         try {
             return { value: picker.current(live.data, live.block, live.error), error: live.error };
         } catch (e) {
-            console.error(`The wallet's answer to ${name} could not be read:`, e);
+            if (!sensitive) console.error(`The wallet's answer to ${name} could not be read:`, e);
             return { value: undefined as T | undefined, error: "The wallet's answer could not be read." };
         }
-    }, [live, name]);
+    }, [live, name, sensitive]);
     const sameView = last.current.view === view && variables !== undefined && view !== name;
     if (last.current.key !== key && !sameView) last.current = { view, key, value: undefined };
-    if (shown.value !== undefined) last.current = { view, key, value: shown.value };
-    const data = shown.value !== undefined ? shown.value : (last.current.value as T | undefined);
+    if (shown.value !== undefined && !sensitive) last.current = { view, key, value: shown.value };
+    const data = sensitive || shown.value !== undefined ? shown.value : (last.current.value as T | undefined);
     // (What is shown is an earlier query's answer: this one's is on its way.)
     const earlier = data !== undefined && last.current.key !== key;
 
@@ -135,30 +137,54 @@ export function useLiveQueries<V extends object, D, T>(
     list: readonly V[],
     user: string | null,
     pick: (data: D, block: number) => T | undefined,
+    sensitive = false,
+    failed?: T,
 ): (T | undefined)[] {
-    const key = JSON.stringify([name, user, list], (_, v: unknown) => (typeof v === "bigint" ? `${v}n` : v));
-    const watches = useRef<ReturnType<typeof watchLive<V, D>>[]>([]);
+    // Use the identity of each page, not the whole array. Adding a page
+    // must not tear down the subscriptions for pages already on screen.
+    const keys = list.map((variables) => JSON.stringify([name, user, variables, sensitive],
+        (_, value: unknown) => typeof value === "bigint" ? value.toString() : value));
+    const key = JSON.stringify(keys);
+    const watches = useRef(new Map<string, ReturnType<typeof watchLive<V, D>>>());
     const [, setTold] = useState(0);
     useEffect(() => {
-        const tell = () => setTold((n) => n + 1);
-        const opened = list.map((variables) => watchLive(name, query, variables, user, tell));
-        watches.current = opened;
-        tell();
+        const opened = watches.current;
         return () => {
-            opened.forEach((watch) => watch.stop());
-            if (watches.current === opened) watches.current = [];
+            for (const watch of opened.values()) watch.stop();
+            opened.clear();
         };
-        // (`key` says the query, every one's variables and the account.)
+    }, []);
+    useEffect(() => {
+        const opened = watches.current;
+        const needed = new Set(keys);
+        for (const [id, watch] of opened) {
+            if (!needed.has(id)) {
+                watch.stop();
+                opened.delete(id);
+            }
+        }
+        const tell = () => setTold((n) => n + 1);
+        let added = false;
+        list.forEach((variables, i) => {
+            if (opened.has(keys[i])) return;
+            opened.set(keys[i], watchLive(name, query, variables, user, tell, sensitive));
+            added = true;
+        });
+        if (added) tell();
+        // The keys include the query name, user, disclosure and all variables.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]);
-    return list.map((_, i) => {
-        const live = watches.current[i]?.read();
-        if (!live || live.data === undefined) return undefined;
+    return keys.map((id) => {
+        // A removed key is never read, even before its cleanup effect runs.
+        const live = watches.current.get(id)?.read();
+        if (!live) return undefined;
+        if (live.error && (sensitive || live.data === undefined)) return failed;
+        if (live.data === undefined) return undefined;
         try {
             return pick(live.data, live.block);
         } catch (e) {
-            console.error(`The wallet's answer to ${name} could not be read:`, e);
-            return undefined;
+            if (!sensitive) console.error(`The wallet's answer to ${name} could not be read:`, e);
+            return failed;
         }
     });
 }

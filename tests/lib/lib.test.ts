@@ -23,12 +23,15 @@ import {
     buildRequestLink,
     custodyLink,
     daysText,
+    invalidDestination,
     invoiceReturn,
     openedByLink,
     parseCustody,
     parseInvoice,
     parsePermissionRequest,
     parseRequest,
+    privateAccount,
+    privateAddress,
 } from "../../ui/src/lib/request-link";
 import {
     balancesKeptByIssuer,
@@ -153,6 +156,53 @@ describe("amounts", () => {
 });
 
 describe("payment request links", () => {
+    it("round-trips just the marked account and token for a private payment", () => {
+        const to = privateAddress("alice");
+        expect(to).toBe("private:alice");
+        expect(privateAccount(to)).toBe("alice");
+        expect(privateAccount(privateAddress("alice-2"))).toBe("alice-2");
+        const link = buildRequestLink("https://tokens.example.com", {
+            to, token: 7, amount: "1.50", memo: "keep this out of the link",
+        });
+        expect(link).toBe("https://tokens.example.com/send?to=private%3Aalice&token=7");
+        const params = new URL(link).searchParams;
+        expect(invalidDestination(params)).toBe(false);
+        expect(parseRequest(params)).toEqual({ to, token: 7 });
+        params.set("amount", "1.50");
+        params.set("memo", "ignore this");
+        expect(parseRequest(params)).toEqual({ to, token: 7 });
+        expect("problem" in parseInvoice(params, "example.com")).toBe(true);
+    });
+
+    it("will not issue or accept a private link without a single valid token", () => {
+        const to = privateAddress("bob");
+        expect(() => buildRequestLink("https://tokens.example.com", { to })).toThrow();
+        for (const suffix of ["", "&token=", "&token=0", "&token=1.1", "&token=psi",
+            "&token=4294967296", "&token=07", "&token=7&token=8"]) {
+            const params = new URLSearchParams("to=private%3Abob" + suffix);
+            expect(invalidDestination(params), suffix).toBe(true);
+            expect(parseRequest(params), suffix).toEqual({});
+        }
+    });
+
+    it("distinguishes an open request from a broken, foreign or ambiguous destination", () => {
+        expect(invalidDestination(new URLSearchParams("token=7"))).toBe(false);
+        expect(invalidDestination(new URLSearchParams("to=alice"))).toBe(false);
+        expect(privateAccount("alice")).toBeUndefined();
+        for (const to of ["", "private:", "private:Alice", "PRIVATE:alice",
+            "private: bob", "private:bob@elsewhere", "private:alice+2",
+            "private:private:bob", "private:" + "a".repeat(25)]) {
+            expect(privateAccount(to), to).toBeUndefined();
+            expect(invalidDestination(new URLSearchParams({ to, token: "7" })), to).toBe(true);
+        }
+        for (const query of ["to=alice&to=bob", "to=alice&to=private:bob", "to=private:bob&to=alice"]) {
+            const params = new URLSearchParams(query + "&token=7&amount=2");
+            expect(invalidDestination(params), query).toBe(true);
+            expect(parseRequest(params), query).toEqual({});
+            expect("problem" in parseInvoice(params, "example.com")).toBe(true);
+        }
+    });
+
     it("round-trips", () => {
         const link = buildRequestLink("https://tokens.example.com", {
             to: "alice",

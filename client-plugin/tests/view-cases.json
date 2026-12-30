@@ -24441,20 +24441,8 @@
       "form": {
         "kind": "accept",
         "title": "Accept psi and claim 100.0000",
-        "fields": [
-          {
-            "name": "memo",
-            "label": "Memo (optional)",
-            "unit": "",
-            "value": "",
-            "placeholder": "",
-            "problem": "",
-            "optional": true,
-            "choices": [],
-            "fixed": null
-          }
-        ],
-        "note": "You have not accepted psi. This accepts the token, which is agreeing to the terms of its issuer, @psi, and claims what @genesis holds for you, in one transaction: both happen or neither. What you say here is kept with the claim.",
+        "fields": [],
+        "note": "You have not accepted psi. This accepts the token, which is agreeing to the terms of its issuer, @psi, and claims what @genesis holds for you, in one transaction: both happen or neither.",
         "caution": "",
         "problem": "",
         "action": "Accept token and claim",
@@ -24507,8 +24495,7 @@
       },
       "says": [
         "Accept psi and claim 100.0000",
-        "Memo (optional)",
-        "You have not accepted psi. This accepts the token, which is agreeing to the terms of its issuer, @psi, and claims what @genesis holds for you, in one transaction: both happen or neither. What you say here is kept with the claim.",
+        "You have not accepted psi. This accepts the token, which is agreeing to the terms of its issuer, @psi, and claims what @genesis holds for you, in one transaction: both happen or neither.",
         "Accept token and claim"
       ]
     },
@@ -24867,20 +24854,8 @@
       "form": {
         "kind": "accept",
         "title": "Claim 5.0000 psi",
-        "fields": [
-          {
-            "name": "memo",
-            "label": "Memo (optional)",
-            "unit": "",
-            "value": "",
-            "placeholder": "",
-            "problem": "",
-            "optional": true,
-            "choices": [],
-            "fixed": null
-          }
-        ],
-        "note": "@bob holds it for you until you claim it. What you say here is kept with the claim, beside what @bob said.",
+        "fields": [],
+        "note": "@bob holds it for you until you claim it.",
         "caution": "",
         "problem": "",
         "action": "Claim",
@@ -24932,8 +24907,7 @@
       },
       "says": [
         "Claim 5.0000 psi",
-        "Memo (optional)",
-        "@bob holds it for you until you claim it. What you say here is kept with the claim, beside what @bob said.",
+        "@bob holds it for you until you claim it.",
         "Claim"
       ]
     },

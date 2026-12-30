@@ -435,6 +435,7 @@ impl View {
             | Event::MarkSet { .. }
             | Event::MarkRemoved { .. }
             | Event::KindNamed { .. }
+            | Event::PrivateChanged { .. }
             | Event::HalvesSet { .. } => {}
             Event::TokenFlagsSet { token, flags } => {
                 if let Some(t) = self.tokens.get_mut(token) {

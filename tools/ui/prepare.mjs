@@ -28,7 +28,7 @@ const picks = {
     "react-router-dom": 'export {Link,MemoryRouter,NavLink,Navigate,Outlet,RouterProvider,createBrowserRouter,useLocation,useMatch,useNavigate,useParams,useSearchParams} from "react-router-dom";',
     "dayjs": 'export {default} from "dayjs";',
     "dayjs--plugin--localizedFormat": 'export {default} from "dayjs/plugin/localizedFormat";',
-    "lucide-react": 'export {ArrowDown,ArrowLeftRight,ArrowUp,CheckIcon,ChevronDown,ChevronDownIcon,ChevronLeft,ChevronRightIcon,ChevronUpIcon,CircleIcon,Clock,Coins,Copy,GripVertical,House,Info,KeyRound,Landmark,List,LogIn,LogOut,Monitor,Moon,Pencil,Plus,Search,Settings,Sun,UserRound,Users,Wallet,X,XIcon} from "lucide-react";',
+    "lucide-react": 'export {ArrowDown,ArrowLeftRight,ArrowUp,CheckIcon,ChevronDown,ChevronDownIcon,ChevronLeft,ChevronRightIcon,ChevronUpIcon,CircleIcon,Clock,Coins,Copy,Eye,EyeOff,GripVertical,House,Info,KeyRound,Landmark,List,LockKeyhole,LogIn,LogOut,Monitor,Moon,Pencil,Plus,Search,Settings,Sun,UserRound,Users,Wallet,X,XIcon} from "lucide-react";',
     "radix-ui": 'export * as AlertDialog from "@radix-ui/react-alert-dialog";export * as Slot from "@radix-ui/react-slot";',
     "sonner": 'export {Toaster,toast} from "sonner";',
     "class-variance-authority": 'export {cva} from "class-variance-authority";',

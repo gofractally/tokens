@@ -251,7 +251,7 @@ fn private_reads() -> Vec<(&'static str, Vec<u8>)> {
 }
 
 fn send_to(to: &str) -> Vec<u8> {
-    psio::to_pssz(&(1u32, to.to_string(), "5".to_string(), String::new(), false))
+    psio::to_pssz(&(1u32, to.to_string(), "5".to_string(), String::new(), false, false))
 }
 
 /// (1) ANOTHER APP'S PLUGIN, FOR ITS OWN PAGE, IS TOLD NOTHING THE WALLET

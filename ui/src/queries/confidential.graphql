@@ -1,0 +1,10 @@
+query($token: Int!) {
+  user
+  confidential(token: $token) {
+    enabled
+    amount
+    incoming { id other amount valid }
+    outgoing { id other amount valid }
+    returns { id other amount valid }
+  }
+}

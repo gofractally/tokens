@@ -329,11 +329,18 @@ pub enum Event {
         /// The second half's token number.
         b: Tid,
     },
+    /// Refresh the confidential account or pending transfers of the two
+    /// parties. No amounts, openings, ciphertexts or proof bytes are sent.
+    PrivateChanged {
+        token: Tid,
+        from: Account,
+        to: Account,
+    },
 }
 
 /// How many kinds of event there are: their numbers are 0 to one less,
 /// with none left out. A service may have at most 56.
-pub const EVENT_COUNT: u8 = 22;
+pub const EVENT_COUNT: u8 = 23;
 
 fn put_addr(w: &mut Writer, a: &Addr) {
     w.u64(a.trustee).u64(a.beneficiary).u8(a.kind).u64(a.tag);
@@ -375,6 +382,7 @@ impl Event {
             Event::MarkRemoved { .. } => 19,
             Event::KindNamed { .. } => 20,
             Event::HalvesSet { .. } => 21,
+            Event::PrivateChanged { .. } => 22,
         }
     }
 
@@ -540,6 +548,9 @@ impl Event {
             Event::HalvesSet { token, a, b } => {
                 w.u32(*token).u32(*a).u32(*b);
             }
+            Event::PrivateChanged { token, from, to } => {
+                w.u32(*token).u64(*from).u64(*to);
+            }
         }
         w.0
     }
@@ -660,6 +671,11 @@ impl Event {
                 a: r.u32()?,
                 b: r.u32()?,
             },
+            22 => Event::PrivateChanged {
+                token: r.u32()?,
+                from: r.u64()?,
+                to: r.u64()?,
+            },
             _ => return None,
         };
         r.end()?;
@@ -671,6 +687,7 @@ impl Event {
     pub fn parties(&self) -> Vec<Account> {
         let mut accounts = match self {
             Event::StateSet { account: a, .. } => vec![*a],
+            Event::PrivateChanged { from, to, .. } => vec![*from, *to],
             // (`issuer` 0: the record of a token that has no record any
             // more, swept; there is no issuer to tell.)
             Event::HolderSet {

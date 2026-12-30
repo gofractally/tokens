@@ -616,6 +616,79 @@ mod service {
     // parameters the field's arguments, an `Err` the field's error.
     #[psio::graphql_object]
     impl Query {
+        /// The current encrypted wallet and first 25 pending payments per queue.
+        /// A nested PSSZ Snapshot is returned only to its owner.
+        fn confidential(&self, user: AccountNumber, token: TokenId) -> Answer<Vec<u8>> {
+            self.check_user_auth(user)?;
+            #[cfg(feature = "confidential")]
+            return Ok(tokens_ct_service::Wrapper::call().read_wallet(user, token.0));
+            #[cfg(not(feature = "confidential"))]
+            {
+                let _ = token;
+                Err("confidential transfers are unavailable".into())
+            }
+        }
+
+        /// Public receive key for a registered wallet, empty if absent.
+        fn confidentialKey(&self, owner: AccountNumber, token: TokenId) -> Vec<u8> {
+            #[cfg(feature = "confidential")]
+            return tokens_ct_service::Wrapper::call().receive_key(owner, token.0);
+            #[cfg(not(feature = "confidential"))]
+            {
+                let _ = (owner, token);
+                Vec::new()
+            }
+        }
+
+        /// A PSSZ page of the caller's private transfers, newest sends first.
+        /// The optional cursor is the last send sequence on the preceding page.
+        fn confidentialHistory(
+            &self,
+            user: AccountNumber,
+            token: Option<TokenId>,
+            before: Option<Seq>,
+            first: Option<i32>,
+        ) -> Answer<Vec<u8>> {
+            self.check_user_auth(user)?;
+            #[cfg(feature = "confidential")]
+            {
+                let count = first.unwrap_or(25);
+                if !(1..=25).contains(&count) {
+                    return Err("confidential history needs between 1 and 25 rows".into());
+                }
+                Ok(tokens_ct_service::Wrapper::call().read_history(
+                    user,
+                    token.map(|v| v.0),
+                    before.map(|v| v.0),
+                    count as u32,
+                ))
+            }
+            #[cfg(not(feature = "confidential"))]
+            {
+                let _ = (token, before, first);
+                Err("confidential transfers are unavailable".into())
+            }
+        }
+
+        /// The authenticated participant's own encrypted copy of a transfer
+        /// memo. Returns empty for missing records and nonparticipants.
+        fn transferMemo(
+            &self,
+            user: AccountNumber,
+            token: TokenId,
+            from: AccountNumber,
+            tag: Seq,
+        ) -> Answer<Vec<u8>> {
+            self.check_user_auth(user)?;
+            #[cfg(feature = "confidential")]
+            return Ok(tokens_ct_service::Wrapper::call().read_memo(user, token.0, from, tag.0));
+            #[cfg(not(feature = "confidential"))]
+            {
+                let _ = (token, from, tag);
+                Err("confidential transfers are unavailable".into())
+            }
+        }
+
         /// The rows `user` is the beneficiary of: its own balances, what
         /// is held for it, and the transfers that wait for it; by token,
         /// trustee, kind, tag. With `tokenId`, that token's only; with
@@ -1766,6 +1839,17 @@ mod service {
             // switches in the transaction that sets this service's code
             // (gofractally/psibase#2443).
             .or_else(|| crate::site_file(&request))
+    }
+
+    #[cfg(test)]
+    #[test]
+    fn confidential_query_schema() {
+        let (bytes, _) = psio::graphql::service::published_schema::<Query>().unwrap();
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/confidential-schema.bin");
+        if std::env::var_os("PSIO_WRITE_FIXTURES").is_some() {
+            std::fs::write(file, &bytes).unwrap();
+        }
+        assert_eq!(std::fs::read(file).unwrap(), bytes);
     }
 }
 

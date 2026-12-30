@@ -247,10 +247,8 @@ pub struct OfferKey {
     pub kind: Kind,
 }
 
-/// This service's own query service, the one caller of `readAs`: the
-/// account next after this service's (`tokens+1`, as the query service
-/// declares itself).
-pub const QUERY_SERVICE: AccountNumber = AccountNumber::new(psibase::account!("tokens").value + 1);
+/// The sole caller of `readAs`, named by the `r-tokens` export in network.json.
+pub const QUERY_SERVICE: AccountNumber = tokens_ct_service::TOKENS_QUERY;
 
 // RECURSIVE: a proxied action calls the token's issuer, whose service
 // calls back in (base actions, `issuerEvent`) while this one is in the
@@ -341,6 +339,80 @@ pub mod service {
         if table.get_index_pk().get(&()).is_none() {
             table.put(&SettingsRow::default()).unwrap();
         }
+    }
+
+    // Keep the user's authority at the Tokens boundary. No service name,
+    // actor or arbitrary action bytes are accepted from the wallet.
+    fn wallet_actor() -> AccountNumber {
+        assert!(
+            cfg!(feature = "confidential"),
+            "confidential tokens are disabled"
+        );
+        get_sender()
+    }
+
+    /// Register a receive key and Vault capsule for the sender.
+    #[action]
+    fn ctEnable(token: u32, key: Vec<u8>, vault: Vec<u8>) {
+        tokens_ct_service::Wrapper::call().enable(wallet_actor(), token, key, vault)
+    }
+
+    /// Move the sender's staged public funds into the confidential reserve.
+    #[action]
+    fn ctDeposit(token: u32, revision: u64, amount: u64, sealed: Vec<u8>) {
+        tokens_ct_service::Wrapper::call().deposit(wallet_actor(), token, revision, amount, sealed)
+    }
+
+    /// Prove and debit a private transfer or public withdrawal.
+    #[action]
+    fn ctDebit(change: tokens_ct_ledger::Debit) {
+        tokens_ct_service::Wrapper::call().debit(wallet_actor(), change)
+    }
+
+    /// Send a confidential payment with a public or encrypted memo.
+    #[action]
+    fn ctSend(change: tokens_ct_ledger::Debit, memo: tokens_ct_ledger::TransferMemo) {
+        tokens_ct_service::Wrapper::call().send(wallet_actor(), change, memo)
+    }
+
+    /// Store the encrypted memo referenced by a tagged public transfer.
+    #[action]
+    fn ctMemo(token: u32, to: AccountNumber, tag: u64, sender: Vec<u8>, receiver: Vec<u8>) {
+        tokens_ct_service::Wrapper::call().memo(wallet_actor(), token, to, tag, sender, receiver)
+    }
+
+    /// Mark an incoming payment declined and returnable to its sender.
+    #[action]
+    fn ctDecline(token: u32, id: u64) {
+        tokens_ct_service::Wrapper::call().decline(wallet_actor(), token, id)
+    }
+
+    /// Accept, cancel or reclaim a pending payment under the sender's authority.
+    #[action]
+    fn ctSettle(token: u32, id: u64, how: u8, revision: u64, sealed: Vec<u8>) {
+        tokens_ct_service::Wrapper::call().settle(wallet_actor(), token, id, how, revision, sealed)
+    }
+
+    /// Notifies the affected wallets on the Tokens subscription. Only
+    /// tokens-ct can call this. Use the same account twice for one reader.
+    #[action]
+    fn privateChanged(token_id: u32, from: AccountNumber, to: AccountNumber) {
+        use tokens_core::events::{Audience, Event};
+        assert!(
+            cfg!(feature = "confidential"),
+            "confidential tokens are disabled"
+        );
+        assert!(
+            get_sender() == account!("tokens-ct"),
+            "only tokens-ct may notify wallets"
+        );
+        assert!(from.value != 0 && to.value != 0, "missing wallet account");
+        let event = Event::PrivateChanged {
+            token: token_id,
+            from: from.value,
+            to: to.value,
+        };
+        Chain::own().emit(Audience::of(&event.parties()), event);
     }
 
     /// Creates a token and gives its number. THE SENDER IS ITS ISSUER,

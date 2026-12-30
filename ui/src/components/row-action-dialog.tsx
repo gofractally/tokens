@@ -20,8 +20,8 @@ import {
 import { Input } from "../../shared/shadcn/ui/input";
 import { Label } from "../../shared/shadcn/ui/label";
 
-// WHAT A ROW'S ACTION ASKS BEFORE IT IS DONE (a memo with a claim, an
-// amount to withdraw, the terms of a token accepted with its first
+// WHAT A ROW'S ACTION ASKS BEFORE IT IS DONE (an amount to
+// withdraw, the terms of a token accepted with its first
 // payment): the wallet's client plugin's own form for the row's draft
 // (`form`), drawn as it is. Its title, the sentence that says what it
 // does, its fields, what is wrong with what was typed, and the word on

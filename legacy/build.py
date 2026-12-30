@@ -38,7 +38,9 @@ def sources(temp, platform, psio, *, revision=PSIBASE):
     # Replace entire source directories so a local deletion cannot silently
     # fall back to a file from the platform snapshot.
     for target, source in [
-        ("service/src", "rust/tokens/src"),
+        # Keep the WIT snapshot's service interface. Its pinned workspace
+        # predates TokensConfidential. The native runner stages today's
+        # service and its additional dependencies in a separate step.
         ("core/src", "rust/tokens-core/src"),
         ("plugin", "legacy/plugin"),
     ]:

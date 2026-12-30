@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Build outside the source tree. Vault keys depend on every byte of this file.
+set -euo pipefail
+if [[ $# != 3 ]]; then
+    echo "usage: $0 PSIBASE_SOURCE VERIFY_RANGE_SOURCE OUTPUT_DIRECTORY" >&2
+    exit 2
+fi
+T=$(cd "$(dirname "$0")/../.." && pwd -P)
+S=$(cd "$1" && pwd -P)
+VERIFY=$(cd "$2" && pwd -P)
+mkdir -p "$3"
+C=$(cd "$3" && pwd -P)
+export RUSTUP_TOOLCHAIN=1.100.0
+mkdir -p "$C/runner"
+cd "$C/runner"
+for crate in wire ledger vault;do rsync -a "$T/rust/confidential/$crate/" "$crate/";done
+rsync -a "$VERIFY/proof/" proof/
+cat >Cargo.toml <<TOML
+[workspace]
+members = ["vault","ledger","wire","proof"]
+resolver = "2"
+[workspace.package]
+version = "0.29.0"
+edition = "2021"
+[workspace.dependencies]
+psio = { path = "$S/external/psio/rust/psio" }
+psibase_app_keys = { path = "$S/rust/psibase_app_keys" }
+tokens-ct-ledger = { path = "ledger" }
+tokens-ct-wire = { path = "wire" }
+commitment-proof = { path = "proof" }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+[profile.release]
+opt-level = 3
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = true
+TOML
+cp "$T/tools/confidential/vault.lock" Cargo.lock
+cargo test --locked -p tokens-ct-vault --lib
+export RUSTFLAGS="-C link-arg=--max-memory=16777216 --remap-path-prefix=$(pwd -P)=/tokens --remap-path-prefix=$S=/sdk --remap-path-prefix=$HOME/.cargo=/cargo"
+cargo build --locked --target wasm32-unknown-unknown --release -p tokens-ct-vault
+file=target/wasm32-unknown-unknown/release/tokens_ct_vault.wasm
+hash=$(shasum -a 256 "$file" | cut -c1-64)
+expected=$(cat "$T/rust/tokens-client-plugin/src/confidential.sha256")
+mkdir -p "$C/client/sealed"
+cp "$file" "$C/client/sealed/$hash.wasm"
+if [[ "$expected" != "$hash" ]]; then
+    echo "Build produced $hash, expected $expected. Keep the original module for existing users." >&2
+    exit 1
+fi
+echo "Sealed module $hash"

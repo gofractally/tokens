@@ -849,13 +849,13 @@ fn the_wallets_own_views_fields_are_not_another_apps_and_public_tokens_are() {
          issuedTokens(first: 100) { edges { node { id } } } acceptance(token: 1) { accepted } \
          addressAt(token: 1, trustee: \"alice\", beneficiary: \"alice\", kind: 0, tag: 0) { amount } custody(token: 1, custodian: \"shop\", kind: 16) { held } \
          permissions(first: 100) { edges { node { app } } } readers(first: 100) { edges { node { app } } } \
-         history(token: 0, first: 25) { edges { cursor } } \
+         confidential(token: 1) { amount incoming { id amount } } history(token: 0, first: 25) { edges { cursor } } \
          addressHistory(token: 1, trustee: \"alice\", beneficiary: \"alice\", kind: 0, tag: 0, first: 25) { edges { cursor } } }",
     );
     let page = open_as(7, "shop", "shop", own.request("{}"));
     let said = own.read(&item(page).answer);
     let fields = said["data"].as_object().expect("data");
-    assert_eq!(fields.len(), 19);
+    assert_eq!(fields.len(), 20);
     for (name, value) in fields {
         assert_eq!(
             *value,
@@ -864,7 +864,7 @@ fn the_wallets_own_views_fields_are_not_another_apps_and_public_tokens_are() {
         );
     }
     let errors = said["errors"].as_array().unwrap();
-    assert_eq!(errors.len(), 19, "{said}");
+    assert_eq!(errors.len(), 20, "{said}");
     for error in errors {
         assert_eq!(error["message"], "this is for the wallet's own view");
     }

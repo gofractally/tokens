@@ -978,7 +978,7 @@ fn a_setting_is_turned_on_by_its_bit_value_one_or_several_and_never_off() {
 #[test]
 fn the_events_are_numbered_0_to_one_less_than_their_count_with_none_left_out() {
     let addr = own(ALICE);
-    let numbered: [(u8, Event); 22] = [
+    let numbered: [(u8, Event); events::EVENT_COUNT as usize] = [
         (
             0,
             Event::TokenCreated {
@@ -1128,6 +1128,14 @@ fn the_events_are_numbered_0_to_one_less_than_their_count_with_none_left_out() {
                 b: 2,
             },
         ),
+        (
+            22,
+            Event::PrivateChanged {
+                token: 3,
+                from: ALICE,
+                to: BOB,
+            },
+        ),
     ];
     // Every number from 0, once, and as many as there are kinds.
     assert_eq!(numbered.len(), events::EVENT_COUNT as usize);
@@ -1144,6 +1152,24 @@ fn the_events_are_numbered_0_to_one_less_than_their_count_with_none_left_out() {
     }
     for (number, event) in &numbered {
         assert_eq!(event.index(), *number, "{event:?}");
+    }
+}
+
+#[test]
+fn confidential_refresh_notifies_the_parties_once_without_an_amount() {
+    for (to, readers) in [(BOB, vec![ALICE, BOB]), (ALICE, vec![ALICE])] {
+        let event = Event::PrivateChanged {
+            token: 3,
+            from: ALICE,
+            to,
+        };
+        let mut readers = readers;
+        readers.sort_unstable();
+        assert_eq!(event.parties(), readers);
+        let data = event.data();
+        assert_eq!(data.len(), 4 + 8 + 8);
+        assert_eq!(Event::from_data(22, &data), Some(event));
+        assert_eq!(Event::from_data(22, &data[1..]), None);
     }
 }
 

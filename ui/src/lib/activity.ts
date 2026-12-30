@@ -18,6 +18,7 @@
 import { accountNumberFromString } from "../../shared/lib/account-codec";
 
 import { formatAmount } from "./decimal";
+import type { Activity } from "./schemas";
 
 export type ActivityLike = {
     kind: string;
@@ -51,13 +52,62 @@ export const sameAccount = (a: string, b: string): boolean => {
 };
 const same = sameAccount;
 
+/** A payment can change state without changing its history cursor. */
+const paymentStates: Readonly<Record<string, string>> = {
+    "private-pending": "Pending",
+    "private-accepted": "Accepted",
+    "private-declined": "Declined",
+    "private-canceled": "Canceled",
+    "private-reclaimed": "Reclaimed",
+};
+
+export const paymentStatus = (kind: string) =>
+    Object.hasOwn(paymentStates, kind) ? paymentStates[kind] : undefined;
+
+export const needsDisclosure = (item: Activity) =>
+    !!paymentStatus(item.kind) || item.memo === "Encrypted memo" || item.sentMemo === "Encrypted memo";
+
+/** Deposits and withdrawals are public. Only their extra staging leg is omitted. */
+export const activityRows = (items: Activity[]): Activity[] => {
+    const rows: Activity[] = [];
+    const positions = new Map<string, number>();
+    for (const item of items) {
+        if (item.kind === "private-internal") continue;
+        if (paymentStatus(item.kind) && item.waitingTag !== "0") {
+            const id = `${item.tokenId}/${item.waitingTag}`;
+            const index = positions.get(id);
+            // A later page can overlap the live page while a transfer settles.
+            // Keep the completed state, whichever page has already refreshed.
+            if (index !== undefined) {
+                const prior = rows[index].kind;
+                if (prior === "private-pending" || (prior === "private-declined" && item.kind === "private-reclaimed")) {
+                    rows[index] = item;
+                }
+                continue;
+            }
+            positions.set(id, rows.length);
+        }
+        rows.push(item);
+    }
+    return rows;
+};
+
 function title(a: ActivityLike, me: string): string {
     const amount = formatAmount(a.amount);
     const name = (account: string) => account || "someone";
     const from = { holder: name(a.fromHolder), owner: name(a.fromOwner) };
     const to = { holder: name(a.toHolder), owner: name(a.toOwner) };
 
+    if (paymentStatus(a.kind)) {
+        return same(from.holder, me)
+            ? `Private transfer to ${to.holder}`
+            : `Private transfer from ${from.holder}`;
+    }
     switch (a.kind) {
+        case "private-deposit":
+            return "Moved to confidential balance";
+        case "private-withdrawal":
+            return "Moved to public balance";
         case "minted":
             return "Minted";
         // Into the issuer's retired address, by a party of the address it

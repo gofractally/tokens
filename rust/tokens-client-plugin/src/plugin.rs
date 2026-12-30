@@ -24,6 +24,33 @@ use tokens::{Address, Wrapper as Service};
 use tokens::{Kind, Proxies, Tag, Terms, TokenSettings, TransferFlags};
 use tokens_core::kind;
 
+#[cfg(feature = "confidential")]
+#[path = "confidential.rs"]
+mod confidential;
+#[cfg(feature = "confidential")]
+#[path = "ct_query.rs"]
+mod ct_query;
+#[cfg(feature = "confidential")]
+#[path = "memos.rs"]
+mod memos;
+#[cfg(feature = "confidential")]
+#[path = "private_details.rs"]
+mod private_details;
+#[cfg(feature = "confidential")]
+#[path = "wallet_history.rs"]
+mod wallet_history;
+
+#[cfg(feature = "confidential")]
+pub(crate) async fn combined_history(
+    token: u32, before: u64, first: u32, reveal: bool, rows: Connection<api::Activity>,
+) -> Result<Connection<api::Activity>> {
+    own_view_only()?;
+    wallet_history::combine(signed_in()?,token,before,first,reveal,rows).await
+}
+
+#[path = "transfer_notes.rs"]
+mod transfer_notes;
+
 pub struct Tokens;
 
 /// Continues a list after what the tables hold: up to `size` rows from the
@@ -3242,7 +3269,7 @@ impl ApiHandler for Tokens {
                 .map_or_else(|| show::unknown_token(id), |t| show::name_of(&t)),
         };
         match d.kind.as_str() {
-            kind::SEND => self.send(d.token, account, d.amount, d.memo, d.require_ack).await,
+            kind::SEND => self.send(d.token, account, d.amount, d.memo, d.require_ack, false).await,
             kind::BURN => self.burn(d.token, d.amount, d.memo).await,
             kind::DEPOSIT => self.deposit(d.token, account, keeper_type()?, d.amount, d.memo).await,
             kind::DEPOSIT_FOR => self.deposit_for(d.token, account, d.beneficiary.trim().to_string(), keeper_type()?, d.amount, d.memo).await,
@@ -3252,7 +3279,7 @@ impl ApiHandler for Tokens {
                 let (kind, own) = (keeper_type()?, account == signed_in()?.to_string());
                 self.withdraw(d.token, account, kind, typed_tag(&d.tag, kind, own)?, d.amount).await
             }
-            kind::ACCEPT => self.accept(d.token, account, waiting_tag(&d.tag)?, d.memo).await,
+            kind::ACCEPT => self.accept(d.token, account, waiting_tag(&d.tag)?).await,
             kind::ACCEPT_ALL => self.accept_all(d.token).await,
             kind::DECLINE => self.decline(d.token, account, waiting_tag(&d.tag)?, d.memo).await,
             kind::CANCEL => self.cancel(d.token, account, waiting_tag(&d.tag)?, d.memo).await,
@@ -3411,6 +3438,147 @@ impl ApiHandler for Tokens {
             .map(|row| row.request))
     }
 
+    async fn ct_balance(&self, token: u32) -> Result<api::CtBalance> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::balance(user, token).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn ct_enable(&self, token: u32) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::enable(user, token).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn transfer_note(&self, token: u32, seq: u64) -> Result<String> {
+        transfer_notes::read(token, seq).await
+    }
+
+    async fn set_transfer_note(&self, token: u32, seq: u64, note: String) -> Result<bool> {
+        transfer_notes::save(token, seq, note).await
+    }
+
+    async fn pick_contact(&self) -> Result<String> {
+        #[cfg(feature = "confidential")]
+        return memos::pick().await;
+        #[cfg(not(feature = "confidential"))]
+        Err(Error::new("Contacts unavailable."))
+    }
+
+    async fn ct_deposit(&self, token: u32, amount: String, memo: String, public_memo: bool) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::deposit(user, token, amount, memo, public_memo).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token, amount, memo, public_memo);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn ct_withdraw(&self, token: u32, amount: String, memo: String, public_memo: bool) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::withdraw(user, token, amount, memo, public_memo).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token, amount, memo, public_memo);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn ct_send(&self, token: u32, to: String, amount: String, memo: String, public_memo: bool) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::send(user, token, to, amount, memo, public_memo).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token, to, amount, memo, public_memo);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn ct_accept(&self, token: u32, id: u64) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::accept(user, token, id).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token, id);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn ct_decline(&self, token: u32, id: u64) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::decline(user, token, id).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token, id);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn ct_cancel(&self, token: u32, id: u64) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::cancel(user, token, id).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token, id);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
+    async fn ct_reclaim(&self, token: u32, id: u64) -> Result<Receipt> {
+        own_view_only()?;
+        let user = signed_in()?;
+        #[cfg(feature = "confidential")]
+        return confidential::reclaim(user, token, id).await;
+        #[cfg(not(feature = "confidential"))]
+        {
+            let _ = (user, token, id);
+            Err(Error::new(
+                "Confidential transfers are unavailable in this wallet.",
+            ))
+        }
+    }
+
     // ---- commands ----
 
     async fn send(
@@ -3420,6 +3588,7 @@ impl ApiHandler for Tokens {
         amount: String,
         memo_text: String,
         require_ack: bool,
+        public_memo: bool,
     ) -> Result<Receipt> {
         own_view_only()?;
         let me = signed_in()?;
@@ -3428,11 +3597,19 @@ impl ApiHandler for Tokens {
         // sent goes to the account that was typed (a number is not its
         // name: another spelling may hash to it) and the receipt names
         // who was paid. A spelling no account is stored under is refused.
-        let memo = memo(&memo_text)?;
+
         let recipient = crate::names::typed(&to).await?;
         let to = to.trim();
         let info = known_token(token).await?;
         let units = units_of(&amount, info.precision)?;
+        #[cfg(feature = "confidential")]
+        let (memo, sidecar) = memos::public_leg(me, token, recipient, to, memo_text, public_memo).await?;
+        #[cfg(not(feature = "confidential"))]
+        let (memo, sidecar): (_, Option<psibase::Action>) = if public_memo || memo_text.is_empty() {
+            (memo(&memo_text)?, None)
+        } else {
+            return Err(Error::new("Encrypted memos unavailable. Nothing was sent."));
+        };
         let action = Service::pack().transfer(
             token,
             Address::own(me),
@@ -3448,10 +3625,10 @@ impl ApiHandler for Tokens {
             Terms::NONE,
         );
         let did = done(format!("Sent {} to @{to}", amt(units, &info)), &[to]).of_a_send();
-        command(
+        commands(
             did,
             format!("send {} {} to {to}", amount.trim(), info.label.clone()),
-            action,
+            sidecar.into_iter().chain([action]).collect(),
         )
         .await
     }
@@ -3464,7 +3641,6 @@ impl ApiHandler for Tokens {
         token: u32,
         creditor: String,
         tag: u64,
-        memo_text: String,
     ) -> Result<Receipt> {
         let me = signed_in()?;
         settle(
@@ -3474,7 +3650,7 @@ impl ApiHandler for Tokens {
             &me.to_string(),
             tag,
             me,
-            &memo_text,
+            "",
         )
         .await
     }

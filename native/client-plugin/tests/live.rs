@@ -226,6 +226,7 @@ fn what_was_read_of_the_node_is_read_again_once_the_users_own_command_is_applied
         "5".to_string(),
         "lunch".to_string(),
         false,
+        true,
     );
     request(11, "send", psio::to_pssz(&send));
     let submit = submitted();

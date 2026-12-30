@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="848" viewBox="0 0 1200 848" role="img" aria-labelledby="title desc">
+<title id="title">How a confidential transfer works</title>
+<desc id="desc">Alice pays Bob 3 PSI. Her Vault proves that 10 splits into a remaining 7 and a positive payment. The chain sees the accounts and checks the proof without seeing the amount. Bob can be offline. Accepting adds 3 to his existing 2 PSI. Conversion amounts are visible to the host.</desc>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#162f3b}
+.caps{font-size:14px;letter-spacing:1.7px;font-weight:700}
+.title{font-size:48px;letter-spacing:-1.9px;font-weight:700}
+.sub{font-size:21px;fill:#49616b}
+.step{font-size:23px;font-weight:700;letter-spacing:-.45px}
+.body{font-size:18px;fill:#38525e}
+.small{font-size:16px;fill:#506673}
+.figure{font-size:29px;font-weight:650;letter-spacing:-.7px}
+.bold{font-weight:700}
+.teal{fill:#006858}
+.white{fill:white}
+.light{fill:#dcebf0}
+.mint{fill:#73e4bf}
+.mid{text-anchor:middle}
+.end{text-anchor:end}
+.stroke{stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:2.5}
+</style>
+<rect width="1200" height="848" fill="#f8faf9"/>
+<g transform="translate(52 40)">
+ <g fill="#007762"><path d="M0 0H28Q28 7 21 7H0Z"/><path d="M0 10H21Q21 17 14 17H0Z"/><path d="M0 20H14Q14 27 7 27H0Z"/></g>
+ <text x="40" y="20" class="caps teal">PSIBASE  /  TOKENS</text>
+</g>
+<text x="1148" y="59" class="caps end" fill="#506673">WALLET GUIDE</text>
+<text class="title" x="50" y="126">How a confidential transfer works</text>
+<text class="sub" x="52" y="166">Alice sends Bob 3 PSI. The host sees who paid whom and when, but the transfer amount stays hidden.</text>
+<path d="M52 196H1148" stroke="#c7d4d7"/>
+<text x="52" y="231" class="small"><tspan class="bold teal">Before sending</tspan><tspan dx="14">Both wallets register a receiving key for PSI once. Bob can then receive payments while offline.</tspan></text>
+<!-- Direct payment, from each participant's perspective -->
+<rect x="52" y="262" width="324" height="308" rx="20" fill="#e0f3eb"/>
+<rect x="418" y="262" width="364" height="308" rx="20" fill="#143340"/>
+<rect x="824" y="262" width="324" height="308" rx="20" fill="#e0f3eb"/>
+<g class="stroke" stroke="#08715f"><path d="M369 411H404l-8-8m8 8-8 8M796 411H831l-8-8m8 8-8 8"/></g>
+<g transform="translate(76 289)">
+ <circle cx="15" cy="14" r="15" fill="#007762"/>
+ <text x="15" y="20" class="white mid bold" font-size="17">1</text>
+ <text x="42" y="20" class="caps teal">ALICE’S WALLET</text>
+ <text y="70" class="step">Alice sends 3 PSI</text>
+ <rect y="89" width="276" height="66" rx="12" fill="white"/>
+ <text x="138" y="132" class="figure mid teal">10 − 3 = 7 PSI</text>
+ <text y="184" class="body"><tspan>Alice’s Vault creates the proof</tspan><tspan x="0" dy="25">and encrypts a payment record</tspan><tspan x="0" dy="25">for each wallet. She has 7 PSI</tspan><tspan x="0" dy="25">left to spend.</tspan></text>
+</g>
+<g transform="translate(442 289)">
+ <circle cx="15" cy="14" r="15" fill="#73e4bf"/>
+ <text x="15" y="20" class="mid bold" font-size="17">2</text>
+ <text x="42" y="20" class="caps mint">ON CHAIN</text>
+ <text y="70" class="step white">The network verifies</text>
+ <rect y="89" width="316" height="66" rx="12" fill="#244958"/>
+ <g class="stroke" stroke="#73e4bf" transform="translate(51 109)"><rect x="0" y="10" rx="3" width="22" height="17"/><path d="M4 10V7a7 7 0 0 1 14 0v3M11 17v3"/></g>
+ <text x="88" y="129" class="white bold" font-size="21">Amount hidden</text>
+ <text y="184" class="body light"><tspan>VerifyRange checks that the</tspan><tspan x="0" dy="25">payment is positive and Alice can</tspan><tspan x="0" dy="25">cover it. The ledger holds the</tspan><tspan x="0" dy="25">payment until Bob responds.</tspan></text>
+</g>
+<g transform="translate(848 289)">
+ <circle cx="15" cy="14" r="15" fill="#007762"/>
+ <text x="15" y="20" class="white mid bold" font-size="17">3</text>
+ <text x="42" y="20" class="caps teal">BOB’S WALLET</text>
+ <text y="70" class="step">Bob accepts later</text>
+ <rect y="89" width="276" height="66" rx="12" fill="white"/>
+ <text x="138" y="132" class="figure mid teal">2 + 3 = 5 PSI</text>
+ <text y="184" class="body"><tspan>Bob’s Vault opens his copy.</tspan><tspan x="0" dy="25">When he accepts, the ledger</tspan><tspan x="0" dy="25">adds the payment to his balance</tspan><tspan x="0" dy="25">and closes the pending entry.</tspan></text>
+</g>
+<!-- Alternatives to acceptance -->
+<path class="stroke" stroke="#007762" d="M600 570v18q0 12-12 12H61l8-8m-8 8 8 8"/>
+<text x="52" y="636" class="body"><tspan class="bold teal">If Bob declines,</tspan><tspan> Alice can reclaim the payment. She can also cancel it while it’s still pending.</tspan></text>
+<path d="M52 665H1148" stroke="#c7d4d7"/>
+<text x="52" y="704" class="caps teal">THE ZERO-KNOWLEDGE PROOF</text>
+<text x="52" y="738" class="body"><tspan>The chain checks that the old balance equals the new</tspan><tspan x="52" dy="25">balance plus the payment. It uses commitments, which</tspan><tspan x="52" dy="25">bind the amounts without revealing the numbers.</tspan></text>
+<path d="M592 690V793" stroke="#c7d4d7"/>
+<text x="626" y="704" class="caps" style="fill:#995100">WHAT THE HOST CAN SEE</text>
+<text x="626" y="738" class="body"><tspan>Moving PSI into or out of a confidential balance reveals</tspan><tspan x="626" dy="25">the amount moved. Memos are encrypted by default.</tspan><tspan x="626" dy="25">Choosing Public lets the host and receiver read them.</tspan></text>
+</svg>

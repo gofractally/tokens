@@ -22,6 +22,7 @@ img-src = "'self' data: branding.{{root}}"
 connect-src = "'self' profiles.{{root}} tokens.{{root}}"
 
 [dependencies]
+"contacts" = "Choose a recipient from Contacts when you tap the contact picker."
 "accounts" = "Draw local token faces for tokens without an issuer icon."
 "profiles" = "With permission, show an account's display name and picture."
 "terms" = "Show token terms from issuers that use the shared terms page."

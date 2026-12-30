@@ -1,0 +1,8 @@
+[package]
+name = "tokens-ct-wire"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tokens-ct-ledger.workspace = true
+psio.workspace = true

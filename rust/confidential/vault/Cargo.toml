@@ -1,0 +1,18 @@
+[package]
+name = "tokens-ct-vault"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tokens-ct-ledger.workspace = true
+psio.workspace = true
+tokens-ct-wire.workspace = true
+commitment-proof = { workspace = true, features = ["prover"] }
+psibase_app_keys.workspace = true
+zeroize = "1"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dev-dependencies]
+getrandom = "0.2"

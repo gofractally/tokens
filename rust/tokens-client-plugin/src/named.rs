@@ -110,6 +110,16 @@ named! {
         inside: [token],
         text: [amount, held_for_me, held_for_others, state],
     }
+    CtBalance {
+        accounts: [],
+        inside: [incoming, outgoing, returns],
+        text: [amount],
+    }
+    CtPayment {
+        accounts: [other],
+        inside: [],
+        text: [amount],
+    }
     TokenInfo before called {
         accounts: [issuer],
         inside: [],

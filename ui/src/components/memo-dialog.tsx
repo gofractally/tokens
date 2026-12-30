@@ -57,7 +57,7 @@ const Form = ({
 
 /**
  * Asks what the user wants to say with something that moves a whole
- * amount: claiming a payment that waits, sending it back, taking it back.
+ * amount, such as sending a payment back or taking it back.
  * The memo is kept with that movement in both accounts' history.
  */
 export const MemoDialog = ({

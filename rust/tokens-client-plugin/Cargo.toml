@@ -21,3 +21,16 @@ client_picture = "*"
 serde = "*"
 serde_json = "*"
 thiserror = "*"
+psio-pql-macros = { version = "*", optional = true }
+tokens-ct-ledger = { path = "../confidential/ledger", optional = true }
+tokens-ct-service = { path = "../confidential/service", optional = true }
+tokens-ct-wire = { path = "../confidential/wire", optional = true }
+
+psibase_app_keys = { version = "*" }
+key-directory-client-api = { version = "*" }
+zeroize = "1"
+getrandom = "0.2"
+
+[features]
+default = ["confidential"]
+confidential = ["tokens/confidential", "dep:psio-pql-macros", "dep:tokens-ct-ledger", "dep:tokens-ct-service", "dep:tokens-ct-wire"]

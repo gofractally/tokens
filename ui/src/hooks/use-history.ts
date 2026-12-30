@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "../../vendor/zod.mjs";
 
-import { type HistoryData, historyQuery } from "../generated/history.pql";
+import { type HistoryData, type HistoryVariables, historyQuery } from "../generated/history.pql";
+import { needsDisclosure, paymentStatus } from "../lib/activity";
 import { mergeHead } from "../lib/history-merge";
 import { numbered } from "../lib/live";
 import { camel } from "../lib/plugin";
-import { type ActivityPage, zActivityPage } from "../lib/schemas";
+import { type Activity, type ActivityPage, zActivityPage } from "../lib/schemas";
 
 import { useLiveQueries, useLiveQuery } from "./use-live-query";
 import { useNamedTokens } from "./use-tokens";
@@ -51,10 +52,12 @@ export const activityPageOf = (said: unknown) => {
 export const activityPageOfAnswer = (
     page: NonNullable<HistoryData["history"]>,
     block: number,
+    reveal = false,
 ): ActivityPage =>
     zActivityPage.parse({
         items: page.edges.map((edge) => ({
             ...(numbered(edge.node) as object),
+            ...(!reveal && paymentStatus(edge.node.kind) ? { amount: "", memo: "", sentMemo: "" } : {}),
             cursor: edge.cursor.toString(),
         })),
         next: page.pageInfo.hasNextPage ? (page.pageInfo.endCursor?.toString() ?? "") : "",
@@ -72,6 +75,42 @@ export const tokenHistoryOf = (said: unknown) => {
     return { kept: answer.kept, ...activityPageOf(answer.rows) };
 };
 
+/** Only open pages with something to decrypt. mergeHead can keep more
+ * than a page of entries as newer transactions push older ones down. */
+export function detailRequests(pages: readonly ActivityPage[], token: number): HistoryVariables[] {
+    const requests: HistoryVariables[] = [];
+    let after: bigint | null = null;
+    for (const page of pages) {
+        for (let i = 0; i < page.items.length; i += HISTORY_PAGE_SIZE) {
+            const batch = page.items.slice(i, i + HISTORY_PAGE_SIZE);
+            if (batch.some(needsDisclosure))
+                requests.push({ token, first: HISTORY_PAGE_SIZE, after, reveal: true });
+            after = BigInt(batch[batch.length - 1].cursor);
+        }
+        if (page.next) after = BigInt(page.next);
+    }
+    return requests;
+}
+
+export const detailKey = (item: Activity) => `${item.tokenId}/${item.cursor}`;
+
+/** Details are a temporary view. Never merge them into paginated history,
+ * whose entries and cursors survive closing the sensitive queries. */
+export function disclosedRow(row: Activity, details: ReadonlyMap<string, Activity>): Activity {
+    if (!needsDisclosure(row)) return row;
+    const opened = details.get(detailKey(row));
+    if (!opened || opened.kind !== row.kind || opened.waitingTag !== row.waitingTag ||
+        opened.fromHolder !== row.fromHolder || opened.toHolder !== row.toHolder ||
+        opened.fromOwner !== row.fromOwner || opened.toOwner !== row.toOwner) return row;
+    const privatePayment = !!paymentStatus(row.kind);
+    return {
+        ...row,
+        amount: privatePayment ? opened.amount : row.amount,
+        memo: privatePayment || row.memo === "Encrypted memo" ? opened.memo : row.memo,
+        sentMemo: privatePayment || row.sentMemo === "Encrypted memo" ? opened.sentMemo : row.sentMemo,
+    };
+}
+
 /**
  * The user's history, newest first; `tokenId` 0 is every token.
  *
@@ -81,24 +120,25 @@ export const tokenHistoryOf = (said: unknown) => {
  * person is reading does not lose its end): the view joins each answer to
  * what it shows (`mergeHead`, by each entry's number). "Load more" opens
  * the page after the last entry shown (by its number), which is one more
- * query; what is older than an entry does not change, so it is answered
- * once.
+ * query. A payment's state may change on any of the pages.
  *
  * `enabled` false holds the first question back (the list that shows it
  * waits for its own first paint: see useAfterPaint).
  */
-export const useHistory = (user: string, tokenId: number, enabled = true) => {
+export const useHistory = (user: string, tokenId: number, enabled = true, reveal = false) => {
+    const read = (data: HistoryData, block: number) =>
+        data.user === user && data.history ? activityPageOfAnswer(data.history, block) : undefined;
     const head = useLiveQuery(
         "history",
         historyQuery,
-        enabled && user !== "" ? { token: tokenId, first: HISTORY_PAGE_SIZE, after: null } : undefined,
+        enabled && user !== "" ? { token: tokenId, first: HISTORY_PAGE_SIZE, after: null, reveal: false } : undefined,
         user,
-        (data, block) => (data.history ? activityPageOfAnswer(data.history, block) : undefined),
+        read,
     );
 
     // What is shown of the newest entries, and the cursors after which an
     // older page was asked for; both are this list's alone, and start over
-    // with another account or token.
+    // with another account or token. Only the masked answer lives here.
     const of = `${user}/${tokenId}`;
     const [shown, setShown] = useState<{ of: string; first: ActivityPage | undefined; older: string[] }>({
         of,
@@ -118,16 +158,15 @@ export const useHistory = (user: string, tokenId: number, enabled = true) => {
             return joined === fresh ? { of, first: fresh, older: [] } : { ...now, first: joined };
         });
     }, [of, fresh]);
-    const first = shown.of === of ? shown.first : undefined;
-    const older = useMemo(() => (shown.of === of ? shown.older : []), [shown, of]);
+    const current = shown.of === of;
+    const first = current ? shown.first : undefined;
+    const older = useMemo(() => (current ? shown.older : []), [shown, current]);
 
     const asked = useMemo(
-        () => older.map((after) => ({ token: tokenId, first: HISTORY_PAGE_SIZE, after: BigInt(after) })),
+        () => older.map((after) => ({ token: tokenId, first: HISTORY_PAGE_SIZE, after: BigInt(after), reveal: false })),
         [older, tokenId],
     );
-    const later = useLiveQueries("history", historyQuery, asked, user, (data, block) =>
-        data.history ? activityPageOfAnswer(data.history, block) : undefined,
-    );
+    const later = useLiveQueries("history", historyQuery, asked, user, read);
 
     const pages = useMemo(() => {
         if (first === undefined) return undefined;
@@ -142,6 +181,18 @@ export const useHistory = (user: string, tokenId: number, enabled = true) => {
     // is read (one query for all of them), and the list drawn again.
     useNamedTokens(useMemo(() => (pages ?? []).flatMap((p) => p.items.map((i) => i.tokenId)), [pages]));
 
+    // Toggle only the sensitive subscriptions. The public page, its
+    // pagination and row keys do not depend on the disclosure switch.
+    const requests = enabled && reveal && pages && head.data && !head.error
+        ? detailRequests(pages, tokenId) : [];
+    const opened = useLiveQueries("history", historyQuery, requests, user,
+        (data, block) => data.user === user && data.history ? activityPageOfAnswer(data.history, block, true) : undefined,
+        true, null);
+    const details = new Map<string, Activity>();
+    for (const page of opened) {
+        for (const item of page?.items ?? []) details.set(detailKey(item), item);
+    }
+
     const last = pages?.[pages.length - 1];
     const loading = pages !== undefined && pages.length < 1 + older.length;
     const fetchNextPage = useCallback(() => {
@@ -152,6 +203,8 @@ export const useHistory = (user: string, tokenId: number, enabled = true) => {
 
     return {
         data: pages ? { pages } : undefined,
+        details,
+        detailError: opened.includes(null),
         isPending: pages === undefined && !head.isError,
         isError: pages === undefined && head.isError,
         error: head.error,

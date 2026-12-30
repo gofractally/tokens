@@ -13,3 +13,8 @@ psio = "*"
 psibase_client_plugin = "*"
 local-tokens-client-api = { path = "../tokens-client-api" }
 ratatui = "*"
+psio-pql-macros = { version = "*", optional = true }
+
+[features]
+default = ["confidential"]
+confidential = ["dep:psio-pql-macros"]
