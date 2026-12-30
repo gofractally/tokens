@@ -1,0 +1,315 @@
+diff --git a/packages/system/Transact/plugin/admin/evidence-needs.pssz b/packages/system/Transact/plugin/admin/evidence-needs.pssz
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/packages/system/Transact/plugin/admin/src/evidence_needs.rs b/packages/system/Transact/plugin/admin/src/evidence_needs.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..beb870ceb0f02b63973819140114c108881eb43d
+--- /dev/null
++++ b/packages/system/Transact/plugin/admin/src/evidence_needs.rs
+@@ -0,0 +1,217 @@
++//! Only the evidence suffix uses the signer's measurements. Plugins never
++//! supply a price. The verifier hash is the one on the completed claim.
++use psibase::{claim_gas, CheckNeed, Checksum256, Claim, SigningHead};
++
++pub const MEASUREMENTS: &[u8] = include_bytes!("../evidence-needs.pssz");
++
++#[derive(Clone, Copy, psio::PsszPack, psio::PsszUnpack)]
++#[psio(definition_will_not_change)]
++struct Measurement {
++    checker: Checksum256,
++    counted: u64,
++    called: u64,
++    pages: u64,
++}
++
++fn table(bytes: &[u8]) -> Option<Vec<(Checksum256, CheckNeed)>> {
++    if bytes.len() > 64 * 1024 {
++        return None;
++    }
++    let rows: Vec<Measurement> = psio::from_pssz(bytes).ok()?;
++    let mut result = Vec::with_capacity(rows.len());
++    let mut previous = [0; 32];
++    for row in rows {
++        let run = claim_gas::Run {
++            counted: row.counted,
++            called: row.called,
++            pages: row.pages,
++        };
++        // Require increasing nonzero hashes. The rounding rule assumes
++        // each measured run fits ordinary 64-bit arithmetic.
++        if row.checker <= previous
++            || row.counted == 0
++            || run.used(claim_gas::DEFAULT_PAIR) > u128::from(claim_gas::DEFAULT_LIMIT)
++        {
++            return None;
++        }
++        result.push((row.checker, CheckNeed::by_the_rule(run)));
++        previous = row.checker;
++    }
++    Some(result)
++}
++
++/// Preserve the allowance for signatures and unknown proofs. The head’s
++/// prices apply to each occurrence. The library adds one setup per claim
++/// and selects the smallest budget that fits, or refuses the transaction.
++pub fn budget(
++    head: &SigningHead,
++    claims: &[Claim],
++    evidence_count: usize,
++    measurements: &[u8],
++) -> Option<u16> {
++    let start = claims.len().checked_sub(evidence_count)?;
++    if evidence_count == 0 || measurements.is_empty() {
++        return head.signature_budget(claims.len());
++    }
++    let rows = table(measurements)?;
++    let pair = head.pair();
++    let mut needs = vec![claim_gas::SIGNATURE_CHECK; claims.len()];
++    for (claim, need) in claims[start..].iter().zip(&mut needs[start..]) {
++        if let Ok(i) = rows.binary_search_by_key(&claim.verifier, |row| row.0) {
++            *need = (*need).max(rows[i].1.under(pair));
++        }
++    }
++    claim_gas::budget(pair, &needs)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::replay;
++    use crate::signing_head::tests::head_of_the_vectors_budgets as head;
++    use claim_gas::{DEFAULT_PAIR as PAIR, SIGNATURE_CHECK as NORMAL};
++
++    const RUN: Measurement = Measurement {
++        checker: [7; 32],
++        counted: 125_125_125,
++        called: 2,
++        pages: 9,
++    };
++
++    fn claim(verifier: Checksum256) -> Claim {
++        Claim {
++            verifier,
++            rawData: vec![1, 2, 3],
++        }
++    }
++
++    fn priced(setup: u64, limit: u64) -> SigningHead {
++        SigningHead {
++            claimGasLimit: limit,
++            claimGasSetup: setup,
++            ..head()
++        }
++    }
++
++    #[test]
++    fn fixed_measurements_have_a_checked_canonical_encoding() {
++        let mut bytes = RUN.checker.to_vec();
++        for n in [RUN.counted, RUN.called, RUN.pages] {
++            bytes.extend(n.to_le_bytes());
++        }
++        assert_eq!(psio::to_pssz(&vec![RUN]), bytes);
++        assert_eq!(table(&bytes).unwrap().len(), 1);
++        assert!(table(&[]).unwrap().is_empty());
++        assert!(table(&bytes[1..]).is_none());
++        assert!(table(&vec![0; 65537]).is_none());
++        assert!(table(&psio::to_pssz(&vec![RUN, RUN])).is_none());
++        let other = Measurement {
++            checker: [6; 32],
++            ..RUN
++        };
++        assert!(table(&psio::to_pssz(&vec![RUN, other])).is_none());
++        assert_eq!(table(&psio::to_pssz(&vec![other, RUN])).unwrap().len(), 2);
++        for invalid in [
++            Measurement {
++                checker: [0; 32],
++                ..RUN
++            },
++            Measurement { counted: 0, ..RUN },
++            Measurement {
++                counted: u64::MAX,
++                ..RUN
++            },
++            Measurement {
++                called: u64::MAX,
++                ..RUN
++            },
++            Measurement {
++                pages: u64::MAX,
++                ..RUN
++            },
++        ] {
++            assert!(table(&psio::to_pssz(&vec![invalid])).is_none());
++        }
++    }
++
++    #[test]
++    fn full_hash_and_position_select_the_need_under_the_heads_current_prices() {
++        let bytes = psio::to_pssz(&vec![RUN]);
++        let mut different = RUN.checker;
++        different[31] ^= 1;
++        let claims = [
++            claim(RUN.checker),
++            claim(different),
++            claim(RUN.checker),
++            claim(RUN.checker),
++        ];
++        for setup in [0, 1_000_000, 2_000_003] {
++            let h = priced(setup, PAIR.limit);
++            let pair = h.pair();
++            let measured = CheckNeed::by_the_rule(claim_gas::Run {
++                counted: RUN.counted,
++                called: RUN.called,
++                pages: RUN.pages,
++            });
++            let price = measured.units + RUN.called * setup + RUN.pages * claim_gas::page(setup);
++            let expected = claim_gas::budget(pair, &[NORMAL, NORMAL, price, price]);
++            assert_eq!(budget(&h, &claims, 3, &bytes), expected);
++            assert_eq!(budget(&h, &claims, 0, &bytes), h.signature_budget(4));
++            assert_eq!(budget(&h, &claims, 3, &[]), h.signature_budget(4));
++            assert_eq!(budget(&h, &claims[..2], 1, &bytes), h.signature_budget(2));
++            assert_eq!(budget(&h, &[], 0, &bytes), Some(0));
++            assert_eq!(budget(&h, &claims, 5, &bytes), None);
++            assert_eq!(budget(&h, &claims, 3, &bytes[..8]), None);
++            let floor = Measurement {
++                counted: 1,
++                pages: 0,
++                called: 0,
++                ..RUN
++            };
++            assert_eq!(
++                budget(&h, &claims, 3, &psio::to_pssz(&vec![floor])),
++                h.signature_budget(4)
++            );
++        }
++    }
++
++    #[test]
++    fn both_replay_modes_use_the_minimum_covering_budget_or_write_nothing() {
++        let claims = [claim([1; 32]), claim(RUN.checker)];
++        let bytes = psio::to_pssz(&vec![RUN]);
++        let total = 2 * PAIR.setup + NORMAL + table(&bytes).unwrap()[0].1.under(PAIR);
++        for limit in [PAIR.limit, total, total - 1] {
++            let h = priced(PAIR.setup, limit);
++            for mode in [None, Some(None)] {
++                let mut written = None;
++                let budget = budget(&h, &claims, 1, &bytes);
++                let made = replay::budgeted_header(&h, budget, mode, |n| written = Some(n));
++                if limit < total {
++                    assert_eq!((made, written), (None, None));
++                } else {
++                    let (tapos, seq) = made.unwrap();
++                    assert_eq!(seq, written);
++                    assert_eq!(seq.is_some(), mode.is_some());
++                    assert!(claim_gas::gas(limit, tapos.claimBudget) >= total);
++                    assert!(claim_gas::gas(limit, tapos.claimBudget - 1) < total);
++                }
++            }
++        }
++        assert_eq!(
++            budget(&priced(u64::MAX, u64::MAX), &claims, 1, &bytes),
++            None
++        );
++    }
++
++    #[test]
++    fn the_packaged_table_is_valid_and_every_row_prices_its_own_checker() {
++        let rows = table(MEASUREMENTS).expect("invalid signer measurements");
++        let h = priced(PAIR.setup, PAIR.limit);
++        for (checker, cost) in rows {
++            let need = cost.under(PAIR).max(NORMAL);
++            let priced = budget(&h, &[claim([1; 32]), claim(checker)], 1, MEASUREMENTS);
++            assert!(priced.is_some());
++            assert_eq!(priced, claim_gas::budget(PAIR, &[NORMAL, need]));
++        }
++    }
++}
+diff --git a/packages/system/Transact/plugin/admin/src/helpers.rs b/packages/system/Transact/plugin/admin/src/helpers.rs
+index 05808bc0619e11163da42c6c69fe0c17be11be2d..2ad03a0be58982962ddfc27e151eabb47f9ac4c3 100644
+--- a/packages/system/Transact/plugin/admin/src/helpers.rs
++++ b/packages/system/Transact/plugin/admin/src/helpers.rs
+@@ -200 +200 @@ pub fn make_transaction(
+-    let (tapos, sequence) = head.header(claims.len(), account)?;
++    let (tapos, sequence) = head.header(&claims, evidence.len(), account)?;
+diff --git a/packages/system/Transact/plugin/admin/src/lib.rs b/packages/system/Transact/plugin/admin/src/lib.rs
+index dc7252e010a15557ecda3f130785fc46f608ce62..22e3c96558bc1aee372f65985a0d17bce93a8083 100644
+--- a/packages/system/Transact/plugin/admin/src/lib.rs
++++ b/packages/system/Transact/plugin/admin/src/lib.rs
+@@ -10,0 +11 @@ use errors::ErrorType::*;
++mod evidence_needs;
+diff --git a/packages/system/Transact/plugin/admin/src/replay.rs b/packages/system/Transact/plugin/admin/src/replay.rs
+index 3a9bb6955b403b57e9d3218aad7a5975fc8062d8..831ded06f1fbc3a570df59cdfedc86ff12ff7f5d 100644
+--- a/packages/system/Transact/plugin/admin/src/replay.rs
++++ b/packages/system/Transact/plugin/admin/src/replay.rs
+@@ -12 +12 @@ use psibase::{SigningHead, Tapos};
+-/// THE HEADER of a transaction with `claims` claims, made for `head`. It
++/// THE HEADER with the proof budget made for `head`. It
+@@ -14,2 +14 @@ use psibase::{SigningHead, Tapos};
+-/// head's time, and states the budget for its proofs: one check of a
+-/// signature for EVERY claim, under the head's pair.
++/// head's time, and states the budget for its proofs.
+@@ -25 +24 @@ use psibase::{SigningHead, Tapos};
+-pub fn header(
++pub fn budgeted_header(
+@@ -27 +26 @@ pub fn header(
+-    claims: usize,
++    budget: Option<u16>,
+@@ -30,0 +30 @@ pub fn header(
++    let budget = budget?;
+@@ -32 +32,7 @@ pub fn header(
+-        return Some((head.hash_tapos_for(claims)?, None));
++        return Some((
++            Tapos {
++                claimBudget: budget,
++                ..head.hash_tapos()
++            },
++            None,
++        ));
+@@ -34 +39,0 @@ pub fn header(
+-    let budget = head.signature_budget(claims)?;
+@@ -91,0 +97,12 @@ mod tests {
++    fn header(
++        head: &SigningHead,
++        count: usize,
++        sequenced: Option<Option<u32>>,
++        signed: impl FnOnce(u32),
++    ) -> Option<(Tapos, Option<u32>)> {
++        let claims = vec![psibase::Claim::default(); count];
++        let budget =
++            crate::evidence_needs::budget(head, &claims, 0, crate::evidence_needs::MEASUREMENTS);
++        budgeted_header(head, budget, sequenced, signed)
++    }
++
+diff --git a/packages/system/Transact/plugin/admin/src/types.rs b/packages/system/Transact/plugin/admin/src/types.rs
+index 28d2d6db4cc1e528f1dbd58a89384b4431c58551..8e5c66cbf044f0dcb732be76383480c32a0ef210 100644
+--- a/packages/system/Transact/plugin/admin/src/types.rs
++++ b/packages/system/Transact/plugin/admin/src/types.rs
+@@ -4,0 +5 @@ use crate::errors::ErrorType::*;
++use crate::evidence_needs;
+@@ -31,2 +32,2 @@ impl Head {
+-    /// The header of a transaction with `claims` claims (EVERY claim it
+-    /// carries: the user's, the extra ones, the evidence ones), and the
++    /// The header for all claims, including the last `evidence_count`
++    /// claims whose checkers can have measured costs, and the
+@@ -46 +47,2 @@ impl Head {
+-        claims: usize,
++        claims: &[psibase::Claim],
++        evidence_count: usize,
+@@ -49 +51 @@ impl Head {
+-        replay::header(
++        replay::budgeted_header(
+@@ -51 +53,6 @@ impl Head {
+-            claims,
++            evidence_needs::budget(
++                &self.0,
++                claims,
++                evidence_count,
++                evidence_needs::MEASUREMENTS,
++            ),
+@@ -62 +69,5 @@ impl Head {
+-                psibase::limit_does_not_cover(claims)
++                if evidence_count == 0 {
++                    psibase::limit_does_not_cover(claims.len())
++                } else {
++                    "Unable to budget the evidence within the chain’s proof limit".to_string()
++                }

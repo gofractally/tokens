@@ -1,0 +1,15 @@
+[package]
+name = "verify-range-client-plugin"
+description = "Attach balance commitment evidence to the calling plugin's transaction"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+psio.workspace = true
+psibase_client_plugin = { path = "../../../../rust/psibase_client_plugin" }
+commitment-proof = { path = "../proof" }

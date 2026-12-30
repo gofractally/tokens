@@ -1,0 +1,22 @@
+[package]
+name = "verify-range"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Commitment transition proof checker"
+
+[dependencies]
+psio.workspace = true
+psibase.workspace = true
+psibase_service.workspace = true
+psibase_macros.workspace = true
+serde.workspace = true
+commitment-proof.workspace = true
+
+[dev-dependencies]
+commitment-proof = { workspace = true, features = ["prover"] }
+
+[package.metadata.psibase]
+flags = ["isVerify"]
+stack-size = 65536
