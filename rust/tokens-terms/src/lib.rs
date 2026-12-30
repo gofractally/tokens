@@ -994,15 +994,15 @@ impl Chain for OnChain {
             .into_owned()
     }
     fn token(&self, id: u32) -> Option<TokenRow> {
-        psibase::services::tokens::Wrapper::call().getToken(id)
+        tokens_service::Wrapper::call().getToken(id)
     }
     fn token_name(&self, id: u32) -> Option<Name> {
-        psibase::services::tokens::Wrapper::call()
+        tokens_service::Wrapper::call()
             .getName(id)
             .map(|n| n.name)
     }
     fn token_named(&self, issuer: AccountNumber, name: Name) -> Option<u32> {
-        psibase::services::tokens::Wrapper::call().getNamed(issuer, name)
+        tokens_service::Wrapper::call().getNamed(issuer, name)
     }
     fn site_text(&self, site: AccountNumber, path: &str) -> Option<String> {
         use psibase::services::sites;

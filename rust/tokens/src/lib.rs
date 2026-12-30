@@ -828,7 +828,7 @@ pub mod service {
     ///
     /// A proxied action calls, on the issuer's account, `onTransfer`,
     /// `onAccept`, `onSetOrder`, `onSetOffer` or `onRead`
-    /// (`psibase::services::tokens::issuer`); the handler aborts
+    /// (`tokens_service::issuer`); the handler aborts
     /// (refused), answers "continue" (the built-in runs) or "handled"
     /// (it does not).
     ///

@@ -24,8 +24,8 @@ pub fn check(ok: bool, message: &str) {
 pub mod service {
     use crate::{check, TOKENS};
     use psibase::services::token_types::Quantity;
-    use psibase::services::tokens::{
-        self, Address, Kind, Orders, Terms, TransferFlags, Wrapper as Tokens,
+    use tokens_service::{
+        self as tokens, Address, Kind, Orders, Terms, TransferFlags, Wrapper as Tokens,
     };
     use psibase::*;
 

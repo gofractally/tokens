@@ -9,6 +9,7 @@ path = "src/lib.rs"
 crate-type = ["rlib"]
 
 [dependencies]
+tokens-service = { path = "../../libraries/tokens-service", version = "=0.29.0" }
 tokens-core = { path = "../tokens-core" }
 psio = "*"
 psibase = "*"
@@ -16,5 +17,7 @@ psibase_service = "*"
 psibase_macros = "*"
 async_graphql = "*"
 serde = "*"
-serde_json = "*"
 psibase_user_workspace_hack = "*"
+
+[dev-dependencies]
+serde_json = "*"

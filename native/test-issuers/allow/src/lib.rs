@@ -69,7 +69,7 @@ pub mod service {
     use crate::tables::*;
     use crate::{check, TOKENS};
     use psibase::services::token_types::{Precision, Quantity};
-    use psibase::services::tokens::{self, Address, Terms, TransferFlags, Wrapper as Tokens};
+    use tokens_service::{self as tokens, Address, Terms, TransferFlags, Wrapper as Tokens};
     use psibase::*;
 
     fn only_me() {

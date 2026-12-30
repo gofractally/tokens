@@ -2,10 +2,22 @@
   "format": 1,
   "interfaces": {
     "accounts": {
-      "sha256": "fb6792a9f45e35316fc6e475f5d70a78b3ecbc6d8305abb24d1e0a62a51f0f97",
+      "sha256": "e15e29bf370f7481f26d4d4de3352febd978ddda6e6f881264689e8ab7f4bbcc",
       "methods": [
         "exists",
         "getAccount"
+      ]
+    },
+    "http": {
+      "sha256": "723d68f8dd72d9331cc75446bc291b287dba4cdcc8c61985cf28db2d9aae7a06",
+      "methods": [
+        "rootHost"
+      ]
+    },
+    "ipfs+1": {
+      "sha256": "a220c617830dcf8550c4a39c596c652485852d72ac5ab83e9fe8778fe127424c",
+      "methods": [
+        "fileSize"
       ]
     },
     "merkle": {
@@ -15,5 +27,55 @@
       ]
     }
   },
-  "libraries": {}
+  "libraries": {},
+  "packages": {
+    "deps/accounts": {
+      "publisher": "accounts",
+      "handle": "bafybeidripnnmkgpfuoexfr7fhojufs5ffiztgpnivhdqbn64v2iyddise",
+      "revision": "88928fd7378b36b326af0baea4b7dd5c949ed385",
+      "locations": [
+        "https://github.com/gofractally/accounts/tree/88928fd7378b36b326af0baea4b7dd5c949ed385/deps/accounts"
+      ]
+    },
+    "deps/http": {
+      "publisher": "http",
+      "handle": "bafybeihgagwbnpuhu7hwm2u76q7jlhekfbsvuqbd2wreuflxn4vjton5jm",
+      "revision": "cd70bc1b53f18698d7d786fffcf5058c7f6a9f29",
+      "locations": [
+        "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/deps/http"
+      ]
+    },
+    "deps/ipfs+1": {
+      "publisher": "ipfs+1",
+      "handle": "bafybeibejto2qrwpj4j2ruaw64fudar7fu66a7esz6y3zcb6adijl266eq",
+      "revision": "438949b575db9472e9f579616d5fb5f7041c41ef",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/438949b575db9472e9f579616d5fb5f7041c41ef/deps/ipfs+1"
+      ]
+    },
+    "deps/merkle": {
+      "publisher": "merkle",
+      "handle": "bafybeieqluvrvoiloomv5hfkqstjxguh3leejexpw6d53h6z6ogb4jf5o4",
+      "revision": "cd70bc1b53f18698d7d786fffcf5058c7f6a9f29",
+      "locations": [
+        "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/deps/merkle"
+      ]
+    },
+    "libraries/client-picture": {
+      "publisher": "psibase",
+      "handle": "bafybeibxd36srm7evf7w4s32xddibchabgc754xucl7t5s7yv6vwyrlyte",
+      "revision": "cd70bc1b53f18698d7d786fffcf5058c7f6a9f29",
+      "locations": [
+        "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/libraries/client-picture"
+      ]
+    },
+    "libraries/tokens-service": {
+      "publisher": "tokens",
+      "handle": "bafybeidatzxbxshnhj7stghrqq7v34z2abj4umeyhbykzjazv3hpi6ndpu",
+      "revision": "401e79922857133051b60d50185b1a0b97a85da0",
+      "locations": [
+        "https://github.com/gofractally/tokens/tree/401e79922857133051b60d50185b1a0b97a85da0/libraries/tokens-service"
+      ]
+    }
+  }
 }

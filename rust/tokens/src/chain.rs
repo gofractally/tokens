@@ -494,7 +494,7 @@ impl Ledger for Chain {
         // ENTER THIS ONE AGAIN (the service is `recursive`): this action
         // has written nothing, and keeps nothing it read.
         use crate::Address;
-        use psibase::services::tokens::issuer::Wrapper as Issuer;
+        use tokens_service::issuer::Wrapper as Issuer;
         let to = Issuer::call_to(acct(issuer));
         let handled = match question.clone() {
             Ask::Transfer {

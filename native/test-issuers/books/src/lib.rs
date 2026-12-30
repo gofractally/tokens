@@ -89,8 +89,8 @@ pub mod service {
     use crate::tables::*;
     use crate::{check, TOKENS};
     use psibase::services::token_types::{Precision, Quantity};
-    use psibase::services::tokens::{
-        self, Address, Kind, Orders, Terms, TransferFlags, Wrapper as Tokens,
+    use tokens_service::{
+        self as tokens, Address, Kind, Orders, Terms, TransferFlags, Wrapper as Tokens,
     };
     use psibase::*;
 
