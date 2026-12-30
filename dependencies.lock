@@ -76,6 +76,62 @@
       "locations": [
         "https://github.com/gofractally/tokens/tree/401e79922857133051b60d50185b1a0b97a85da0/libraries/tokens-service"
       ]
+    },
+    "libraries/ipfs-client-api": {
+      "publisher": "ipfs",
+      "handle": "bafybeig4poigvu3uei6xygovkup2iwwyxb4t3dtcdorhggnadpjjqxht2y",
+      "revision": "bd72d0a53ec7bb6ae03e8266acd451f6fa4852a6",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/bd72d0a53ec7bb6ae03e8266acd451f6fa4852a6/libraries/ipfs-client-api"
+      ]
+    },
+    "libraries/profiles-client-api": {
+      "publisher": "profiles",
+      "handle": "bafybeibvw7gcltezxgmsleszonilj6gi35yoeey4fdrny3aea5psppaptq",
+      "revision": "50c891eaa168a4ee1a57e1cc3625ec9bab7f3d3a",
+      "locations": [
+        "https://github.com/gofractally/profiles/tree/50c891eaa168a4ee1a57e1cc3625ec9bab7f3d3a/libraries/profiles-client-api"
+      ]
+    },
+    "libraries/xfiles-client-api": {
+      "publisher": "ipfs",
+      "handle": "bafybeiaqqeflgfathqq62daky64jnie6jnqx4xwy7hp3f3ovqsczgfedwy",
+      "revision": "438949b575db9472e9f579616d5fb5f7041c41ef",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/438949b575db9472e9f579616d5fb5f7041c41ef/libraries/xfiles-client-api"
+      ]
+    },
+    "ui/common": {
+      "publisher": "ipfs",
+      "handle": "bafybeiee5hrcgx35ogywmztzgbkunspx2m7an2n2aurml6nbe7jxz67u7e",
+      "revision": "e73966628d6015ca99d543f8c6b0a940af70cfaa",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/e73966628d6015ca99d543f8c6b0a940af70cfaa/ui/common"
+      ]
+    },
+    "ui/vendor": {
+      "publisher": "tokens",
+      "handle": "bafybeibsj2dm5obokrcnikzl4pe5qb5simurfmhnnw4rbdf4xqjmrfqdj4",
+      "revision": "e07b10f60b2920f26b33dd21829b3882af22c1f8",
+      "locations": [
+        "https://github.com/gofractally/tokens/tree/e07b10f60b2920f26b33dd21829b3882af22c1f8/ui/vendor"
+      ]
+    },
+    "tests/vendor": {
+      "publisher": "tokens",
+      "handle": "bafybeiexk2t6x2oc2xzerr425uylheckgtkoltkr3ajpjqoiz3fqemvpee",
+      "revision": "e07b10f60b2920f26b33dd21829b3882af22c1f8",
+      "locations": [
+        "https://github.com/gofractally/tokens/tree/e07b10f60b2920f26b33dd21829b3882af22c1f8/tests/vendor"
+      ]
+    },
+    "tests/psio": {
+      "publisher": "tokens",
+      "handle": "bafybeickyotsubcz6wnv5xcaxcqkpwtlqhh6efh2mhiuzr4j3f37hluwgm",
+      "revision": "e07b10f60b2920f26b33dd21829b3882af22c1f8",
+      "locations": [
+        "https://github.com/gofractally/tokens/tree/e07b10f60b2920f26b33dd21829b3882af22c1f8/tests/psio"
+      ]
     }
   }
 }

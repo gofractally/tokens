@@ -15,8 +15,8 @@ psibase_client_plugin = "*"
 tokens = { path = "../tokens" }
 tokens-core = { path = "../tokens-core" }
 local-tokens-client-api = { path = "../tokens-client-api" }
-profiles-client-api = { path = "../profiles-client-api" }
-ipfs-client-api = { path = "../ipfs-client-api" }
+profiles-client-api = { path = "../../libraries/profiles-client-api" }
+ipfs-client-api = { path = "../../libraries/ipfs-client-api" }
 client-picture = { path = "../../libraries/client-picture" }
 serde = "*"
 serde_json = "*"

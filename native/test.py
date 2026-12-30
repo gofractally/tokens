@@ -22,10 +22,11 @@ def replace(source, target):
     shutil.copytree(source, target)
 
 
-def stage(scratch, psibase, psio):
+def stage(scratch, psibase, psio, inputs):
     workspace = sdk["sources"](scratch, psibase, psio, revision=PSIBASE)
     app = workspace / "Tokens"
     for crate, target in [
+        ("client-picture", "../ClientPicture"),
         ("r-tokens", "query-service"),
         ("tokens-client-plugin", "client-plugin"),
         ("tokens-client-api", "client-plugin/api"),
@@ -36,7 +37,7 @@ def stage(scratch, psibase, psio):
         ("profiles-client-api", "../Profiles/client-plugin/api"),
         ("xfiles-client-api", "../../local/XFiles/client/api"),
     ]:
-        source = ROOT / "rust" / crate
+        source = inputs.crate(crate)
         replace(source / "src", app / target / "src")
         for schema in ("schema.bin", "schema.graphql"):
             if (app / target / schema).exists():
@@ -54,6 +55,12 @@ def stage(scratch, psibase, psio):
     shutil.copyfile(ROOT / "client-plugin/tests/view-cases.json", app / "client-plugin/tests/view-cases.json")
     replace(ROOT / "ui/src/queries", app / "ui/src/queries")
     replace(HERE / "test-issuers", app / "test-issuers")
+    inputs.link(workspace, {
+        "Tokens/service": ["tokens-service"],
+        "Tokens/terms": ["tokens-service"],
+        **{str(path.parent.relative_to(workspace)): ["tokens-service"]
+           for path in (app / "test-issuers").glob("*/Cargo.toml")},
+    })
     # psitest links the plugin's test host. It does not exercise a website.
     for relative in ("ui/dist", "client-plugin/dist"):
         (app / relative).mkdir(exist_ok=True)
@@ -68,16 +75,25 @@ def main():
     parser.add_argument("--cargo-psibase", default="cargo-psibase", help="Path to the Cargo extension for --chain")
     parser.add_argument("--psitest", default="psitest", help="Path to psitest or psitest-rs for --chain")
     parser.add_argument("--recording", type=Path, help="Optional live-event recording for the replay case")
+    parser.add_argument("--source", type=Path, help="Directory of provider CIDs or materialized library roots")
+    parser.add_argument("--psidk", default="psidk", help="Path to the matching CID-aware SDK")
+    parser.add_argument("--psinet", type=Path, help="Psinet checkout, defaults to PSIBASE/..")
     args = parser.parse_args()
+    psinet = args.psinet or args.psibase.resolve().parent
+    helper = psinet / "tools/native-workspace.py"
+    if not helper.is_file():
+        parser.error("Use --psinet to select the Psinet native test adapter")
+    fixture = runpy.run_path(str(helper))["Fixture"]
     env = dict(os.environ, RUSTUP_TOOLCHAIN=sdk["RUST"])
     if args.recording and (args.chain or not args.recording.is_file()):
         parser.error("use an existing recording with the host tests")
     with TemporaryDirectory(prefix="tokens-native-") as tmp:
         scratch = Path(tmp)
+        inputs = fixture(ROOT, scratch, args.psidk, args.source)
         target = Path(env.get("CARGO_TARGET_DIR", scratch / "target")).resolve()
         if target.is_relative_to(ROOT):
             parser.error("choose CARGO_TARGET_DIR outside the Tokens checkout")
-        workspace = stage(scratch, args.psibase, args.psio or args.psibase / "external/psio")
+        workspace = stage(scratch, args.psibase, args.psio or args.psibase / "external/psio", inputs)
         if args.chain:
             cargo = shutil.which(args.cargo_psibase)
             tester = shutil.which(args.psitest)
