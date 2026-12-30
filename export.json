@@ -1,9 +1,9 @@
 {
-  "source": "d523a35acc93022c399f100e7b564bedad5f57d1",
+  "source": "f3739a9a06f19b8b7800700abdf327999512e843",
   "packages": {
     "deps/tokens": "bafybeifcv76olbrzhk2vht4fj5ot6batlw7oqm6g4yydkaov6aezknc6ya",
     "deps/tokens+1": "bafybeic4tu3d5jgxamm3yvfx5dvswp43wzbxfrokkseymdzglnwkh4gbxq",
-    "libraries/tokens-client-api": "bafybeih7btptpruhwbbif3usfbntg7c6sc5z7wzp2u3u25r2ymlfyxcnju",
+    "libraries/tokens-client-api": "bafybeie2okc5sblolenb2mjbwvcqneukf3y6votfsiruyqiouojfybh3he",
     "libraries/tokens-service": "bafybeidatzxbxshnhj7stghrqq7v34z2abj4umeyhbykzjazv3hpi6ndpu"
   },
   "contracts": {
