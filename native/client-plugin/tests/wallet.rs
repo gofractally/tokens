@@ -113,6 +113,7 @@ fn answer(subscription: u64, block: u32) -> Vec<Envelope> {
         block,
         answer: Some(SNAPSHOT.as_bytes().to_vec()),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     sent()
@@ -123,6 +124,7 @@ fn block(subscription: u64, block: u32, events: Vec<Event>) -> Vec<Envelope> {
         block,
         answer: None,
         events: events.into_iter().map(body).collect(),
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     sent()
@@ -356,6 +358,7 @@ fn a_command_is_a_request_one_transaction_and_its_outcome() {
         psio::to_pssz(&host::Applied {
             id: "ab".repeat(32),
             block: None,
+            answers: None,
         }),
     );
     let out = sent();
@@ -458,6 +461,7 @@ fn started_with_more(list_with_more: &str) -> u64 {
         block: 40,
         answer: Some(first_page.into_bytes()),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     sent();
@@ -667,6 +671,7 @@ fn a_list_goes_on_after_what_the_view_holds_with_no_row_lost_and_none_twice() {
         block: 40,
         answer: Some(first_page.into_bytes()),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     // What their sender said is in no row of an address: ONE query for
@@ -838,6 +843,7 @@ fn a_query_the_node_refuses_is_said_and_fails_the_reads_that_waited() {
         block: 41,
         answer: Some(errors),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, again.request, NEXT, psio::to_pssz(&update));
     let out = sent();
@@ -911,6 +917,7 @@ fn after_a_reset_every_row_is_stale_until_read_again_and_the_new_answer_stands_w
         block: 38,
         answer: Some(other_branch.into_bytes()),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, again.request, NEXT, psio::to_pssz(&update));
     let out = sent();
@@ -936,6 +943,7 @@ fn the_runtime_says_that_the_state_changed_and_not_with_every_block() {
         block: 40,
         answer: Some(SNAPSHOT.as_bytes().to_vec()),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     let said = |sent: Vec<Envelope>| {
@@ -956,6 +964,7 @@ fn the_runtime_says_that_the_state_changed_and_not_with_every_block() {
             block,
             answer: None,
             events: vec![],
+            time: None,
         };
         broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
         assert_eq!(
@@ -984,6 +993,7 @@ fn the_runtime_says_that_the_state_changed_and_not_with_every_block() {
         block: 46,
         answer: None,
         events: vec![body(paid)],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     assert_eq!(said(played::sent_where_every_name_is_registered(plugin)), 1);
@@ -1197,6 +1207,7 @@ fn the_first_payment_of_a_token_is_claimed_with_the_tokens_acceptance_in_one_tra
             psio::to_pssz(&host::Applied {
                 id: "ab".repeat(32),
                 block: None,
+                answers: None,
             }),
         );
         let out = sent();
@@ -1308,6 +1319,13 @@ fn host_serves(store: &mut Store) -> Vec<Envelope> {
                     broker::reply(plugin, e.request, OK, Vec::new());
                     rest.push(e);
                 }
+                // The plugin that asks has its transaction 81 open, or none.
+                "tx_callers" => broker::reply(
+                    plugin,
+                    e.request,
+                    OK,
+                    psio::to_pssz(&(!NO_TRANSACTION.get()).then_some(81u64)),
+                ),
                 _ => rest.push(e),
             }
         }
@@ -1499,6 +1517,7 @@ fn an_app_with_the_read_grant_is_told_where_a_token_can_be_paid_from() {
             block: 40,
             answer: Some(snapshot.into_bytes()),
             events: vec![],
+            time: None,
         }),
     );
     sent();
@@ -1642,8 +1661,14 @@ fn readers(store: &mut Store) -> Vec<(String, bool)> {
         .collect()
 }
 
-/// `app` asks the wallet to add alice's acceptance of token 1 to its
-/// transaction 81; the node says of her own row for it what `row` says.
+thread_local! {
+    /// The plugin that asks has NO transaction open (it has 81 open otherwise).
+    static NO_TRANSACTION: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// `app`, with its transaction 81 open, asks the wallet to add alice's
+/// acceptance of token 1 to it; the node says of her own row for it what
+/// `row` says.
 fn asks_to_accept(
     store: &mut Store,
     app: &str,
@@ -1654,7 +1679,7 @@ fn asks_to_accept(
         app,
         720,
         "accept_into",
-        psio::to_pssz(&(81u64, 1u32, "/?back=take".to_string())),
+        psio::to_pssz(&(1u32, "/?back=take".to_string())),
     );
     let mut out = host_serves(store);
     if let Some(asked) = out.iter().find(|e| e.method == "query").cloned() {
@@ -1788,6 +1813,15 @@ fn an_app_asks_for_the_users_acceptance_of_a_token_and_the_user_decides_once() {
     let (other, out) = asks_to_accept(&mut store, "bazaar", NOT_HELD);
     assert!(other.unwrap_err().starts_with("needs-user: tokens "));
     nothing_added(&out);
+    // The app comes back with NO transaction open: refused, and the approval is not used up.
+    NO_TRANSACTION.set(true);
+    let before = store.clone();
+    let (reply, out) = asks_to_accept(&mut store, "shop", NOT_HELD);
+    let said = reply.unwrap_err();
+    assert!(said.contains("has no transaction open"), "{said}");
+    nothing_added(&out);
+    assert_eq!(store, before);
+    NO_TRANSACTION.set(false);
     // APPROVED: the wallet's own action, with its word, into the app's transaction; once.
     let (reply, out) = asks_to_accept(&mut store, "shop", NOT_HELD);
     assert_eq!(reply.as_deref(), Ok(api::accepting::ADDED));
@@ -2169,6 +2203,7 @@ fn a_list_a_person_reads_is_in_the_order_of_its_accounts_spellings() {
             block: 40,
             answer: Some(snapshot.into_bytes()),
             events: vec![],
+            time: None,
         }),
     );
     sent();
@@ -3082,6 +3117,7 @@ fn the_first_screen_the_accounts_and_the_liveness_are_said_from_what_the_plugin_
             block: 40,
             answer: Some(SNAPSHOT.as_bytes().to_vec()),
             events: vec![],
+            time: None,
         }),
     );
     let out = played::sent_where_every_name_is_registered(plugin);
@@ -3111,6 +3147,7 @@ fn the_first_screen_the_accounts_and_the_liveness_are_said_from_what_the_plugin_
             block: 41,
             answer: None,
             events: vec![],
+            time: None,
         }),
     );
     let out = played::sent_where_every_name_is_registered(plugin);
@@ -3389,6 +3426,7 @@ fn a_form_says_what_is_wrong_and_place_does_what_a_ready_one_says() {
         psio::to_pssz(&host::Applied {
             id: "ab".repeat(32),
             block: None,
+            answers: None,
         }),
     );
     let reply = sent()
@@ -3510,6 +3548,7 @@ fn a_form_says_what_is_wrong_and_place_does_what_a_ready_one_says() {
         psio::to_pssz(&host::Applied {
             id: "cd".repeat(32),
             block: None,
+            answers: None,
         }),
     );
     let reply = sent()
@@ -3822,6 +3861,7 @@ fn what_is_listed_and_what_can_be_sent_is_the_plugins_to_say() {
             block: 40,
             answer: Some(snapshot.into_bytes()),
             events: vec![],
+            time: None,
         }),
     );
     sent();
@@ -4085,6 +4125,7 @@ fn applied_in(block: u32) -> Vec<u8> {
             number: block,
             id: String::new(),
         }),
+        answers: None,
     })
 }
 
@@ -4171,6 +4212,7 @@ fn a_send_within_the_true_balance_is_not_refused_by_a_form_whose_state_is_behind
         psio::to_pssz(&host::Applied {
             id: "cd".repeat(32),
             block: None,
+            answers: None,
         }),
     );
     assert_eq!(reply_to(&sent(), 42).0, OK);
@@ -4264,7 +4306,7 @@ fn an_outcome_that_is_not_applied_never_reaches_a_receipt_and_is_never_said_to_b
     // failure, a request that says so, and no receipt (so no "applied").
     const NOT_KNOWN: &str = "Sent 5.0000 psi to @bob; it is not known whether it was applied. Look at the token's activity before sending it again.";
     for (number, (answered, kind, said)) in [
-        // Sent, and no word of what became of it (clpsi: the push's connection failed).
+        // Sent, and no word of what became of it (psicl: the push's connection failed).
         ("unknown-outcome: error sending request for url (http://node/push_transaction)", "unknown-outcome", NOT_KNOWN),
         // The page that was signing closed (the browser's host).
         ("unknown-outcome: the page that was signing this closed", "unknown-outcome", NOT_KNOWN),
@@ -4335,6 +4377,7 @@ fn an_outcome_that_is_not_applied_never_reaches_a_receipt_and_is_never_said_to_b
         psio::to_pssz(&host::Applied {
             id: "ab".repeat(32),
             block: None,
+            answers: None,
         }),
     );
     let receipt: api::Receipt = psio::from_pssz(&reply_to(&sent(), 91).1).unwrap();
@@ -4926,6 +4969,7 @@ fn the_wait_for_a_silence_is_one_sleep_for_news_that_came_and_never_arms_itself_
             block: 40,
             answer: Some(SNAPSHOT.as_bytes().to_vec()),
             events: vec![],
+            time: None,
         }),
     );
     let first = sleeps(&played::sent_where_every_name_is_registered(plugin));
@@ -4940,6 +4984,7 @@ fn the_wait_for_a_silence_is_one_sleep_for_news_that_came_and_never_arms_itself_
             block: 41,
             answer: None,
             events: vec![],
+            time: None,
         }),
     );
     assert!(sleeps(&played::sent_where_every_name_is_registered(plugin)).is_empty());
@@ -4971,6 +5016,7 @@ fn the_wait_for_a_silence_is_one_sleep_for_news_that_came_and_never_arms_itself_
             block: 42,
             answer: None,
             events: vec![],
+            time: None,
         }),
     );
     let third = sleeps(&played::sent_where_every_name_is_registered(plugin));
@@ -5467,6 +5513,7 @@ fn with_two_tokens() -> u64 {
         block: 40,
         answer: Some(TWO_TOKENS.as_bytes().to_vec()),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     sent();
@@ -5586,6 +5633,7 @@ fn applied(submit: u64) -> Vec<Envelope> {
         psio::to_pssz(&host::Applied {
             id: "ab".repeat(32),
             block: None,
+            answers: None,
         }),
     );
     sent()
