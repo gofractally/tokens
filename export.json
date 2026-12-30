@@ -1,0 +1,23 @@
+{
+  "source": "d523a35acc93022c399f100e7b564bedad5f57d1",
+  "packages": {
+    "deps/tokens": "bafybeifcv76olbrzhk2vht4fj5ot6batlw7oqm6g4yydkaov6aezknc6ya",
+    "deps/tokens+1": "bafybeic4tu3d5jgxamm3yvfx5dvswp43wzbxfrokkseymdzglnwkh4gbxq",
+    "libraries/tokens-client-api": "bafybeih7btptpruhwbbif3usfbntg7c6sc5z7wzp2u3u25r2ymlfyxcnju",
+    "libraries/tokens-service": "bafybeidatzxbxshnhj7stghrqq7v34z2abj4umeyhbykzjazv3hpi6ndpu"
+  },
+  "contracts": {
+    "tokens": {
+      "origin": "https://github.com/gofractally/tokens.git",
+      "commit": "d523a35acc93022c399f100e7b564bedad5f57d1",
+      "tree": "3aec54cd872e46fced887d4b40c47ceab3f2097b",
+      "lockSha256": "fb996642dba075963a93d5dcb163d2ec78a0014e147ed43aa16230f2f0c8ce29"
+    },
+    "tokens+1": {
+      "origin": "https://github.com/gofractally/tokens.git",
+      "commit": "d523a35acc93022c399f100e7b564bedad5f57d1",
+      "tree": "3aec54cd872e46fced887d4b40c47ceab3f2097b",
+      "lockSha256": "d201e56ad96d274c4ce39e150055f109e4369dcfa56437aa6bcca61b3cea39eb"
+    }
+  }
+}

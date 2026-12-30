@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "service": "tokens",
+  "custom": {
+    "Precision": {
+      "cpp": "UserService::Precision",
+      "rust": "psibase::services::token_types::Precision",
+      "wire": "u8",
+      "header": "services/user/tokenTypes.hpp"
+    },
+    "Seq": {
+      "cpp": "psibase::Seq",
+      "rust": "psibase::services::tokens::Seq",
+      "wire": "u64",
+      "header": "psibase/TokenNumbers.hpp"
+    },
+    "Tag": {
+      "cpp": "psibase::Tag",
+      "rust": "psibase::services::tokens::Tag",
+      "wire": "u64",
+      "header": "psibase/TokenNumbers.hpp"
+    },
+    "TokenName": {
+      "cpp": "psibase::TokenName",
+      "rust": "psibase::services::token_types::TokenName",
+      "wire": "value64",
+      "header": "psibase/TokenName.hpp"
+    }
+  }
+}

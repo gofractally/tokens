@@ -1,4 +1,0 @@
-query($tokens: [Int!]!) {
-  user
-  ownNames(tokens: $tokens)
-}
