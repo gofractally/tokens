@@ -9,7 +9,9 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-# One set of pins, platform export code, service and compatibility sources.
+# Native client tests require the caller-transaction API in Psinet’s SDK.
+# Keep the separate WIT component build on its compatibility snapshot.
+PSIBASE = "7bcb9f233ad3e6ac648e6627c89936587731245c"
 sdk = runpy.run_path(str(ROOT / "legacy/build.py"))
 
 
@@ -21,7 +23,7 @@ def replace(source, target):
 
 
 def stage(scratch, psibase, psio):
-    workspace = sdk["sources"](scratch, psibase, psio)
+    workspace = sdk["sources"](scratch, psibase, psio, revision=PSIBASE)
     app = workspace / "Tokens"
     for crate, target in [
         ("r-tokens", "query-service"),

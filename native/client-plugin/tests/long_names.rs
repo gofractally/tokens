@@ -157,6 +157,7 @@ fn answer(subscription: u64, block: u32, mine: &[String], held: &[String]) -> Ve
         block,
         answer: Some(snapshot.into_bytes()),
         events: vec![],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     let mut out = sent();
@@ -417,6 +418,7 @@ fn a_keeper_whose_name_is_hashed_is_called_by_its_spelling() {
         block: 42,
         answer: None,
         events: vec![body],
+        time: None,
     };
     broker::reply(plugin, subscription, NEXT, psio::to_pssz(&update));
     let out = sent();
@@ -518,6 +520,7 @@ fn a_typed_name_is_sent_to_the_account_stored_under_it_and_refused_where_none_is
             psio::to_pssz(&host::Applied {
                 id: "ab".repeat(32),
                 block: None,
+                answers: None,
             }),
         );
         let out = sent();

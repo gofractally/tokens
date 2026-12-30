@@ -25,10 +25,13 @@ def export(repo, revision, dest, *paths):
     archive.unlink()
 
 
-def sources(temp, platform, psio):
+def sources(temp, platform, psio, *, revision=PSIBASE):
     root = temp / "platform"
-    export(platform, PSIBASE, root, "packages", "rust", "external/psizam-artifact-codec",
-           "apps", "APPS.toml")
+    # Only the compatibility snapshot still has an in-tree apps workspace.
+    paths = ["packages", "rust", "external/psizam-artifact-codec", "APPS.toml"]
+    if revision == PSIBASE:
+        paths.append("apps")
+    export(platform, revision, root, *paths)
     export(psio, PSIO, root / "external/psio", "rust")
     workspace = root / "packages/user"
     app = workspace / "Tokens"
