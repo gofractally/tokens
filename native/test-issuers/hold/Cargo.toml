@@ -10,6 +10,7 @@ publish = false
 server = "r-ti-hold"
 
 [dependencies]
+tokens-service = { path = "../../../libraries/tokens-service", version = "=0.29.0" }
 psio.workspace = true
 psibase.workspace = true
 psibase_service.workspace = true

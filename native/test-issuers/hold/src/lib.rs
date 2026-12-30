@@ -8,7 +8,7 @@
 
 #[psibase::service(name = "ti-hold")]
 pub mod service {
-    use psibase::services::tokens::{Address, Kind, Tag, Terms, TransferFlags, Wrapper as Tokens};
+    use tokens_service::{Address, Kind, Tag, Terms, TransferFlags, Wrapper as Tokens};
     use psibase::*;
 
     /// Nothing: the service exists to have an account and a query service.
